@@ -36,6 +36,7 @@ struct Patch {
 		    2, // PATCHTYPE_WORD
 		    4, // PATCHTYPE_LONG
 		    1, // PATCHTYPE_JR
+		    1, // PATCHTYPE_SIGNED_BYTE
 		};
 		return typeSizes[type];
 	}
