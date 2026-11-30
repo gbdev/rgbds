@@ -397,7 +397,6 @@
 %type <Capture> capture_rept
 %type <RPNCommand> compound_eq
 %type <std::vector<int32_t>> charmap_args
-%type <std::vector<Expression>> ds_list
 %type <std::vector<Expression>> ds_args
 %type <ForArgs> for_args
 %type <std::shared_ptr<MacroArgs>> macro_args
@@ -1826,28 +1825,21 @@ datum:
 ;
 
 ds:
-	POP_DS uconst {
+	POP_DS uconst trailing_comma {
 		sect_Skip($2, true);
 	}
-	| POP_DS uconst COMMA ds_list {
+	| POP_DS uconst COMMA ds_args trailing_comma {
 		sect_RelBytes($2, $4);
 	}
-	| POP_DS POP_ALIGN LBRACK align_spec RBRACK {
+	| POP_DS POP_ALIGN LBRACK align_spec RBRACK trailing_comma {
 		uint32_t n = sect_GetAlignBytes($4.alignment, $4.alignOfs);
 		sect_Skip(n, true);
 		sect_AlignPC($4.alignment, $4.alignOfs);
 	}
-	| POP_DS POP_ALIGN LBRACK align_spec RBRACK COMMA ds_list {
+	| POP_DS POP_ALIGN LBRACK align_spec RBRACK COMMA ds_args trailing_comma {
 		uint32_t n = sect_GetAlignBytes($4.alignment, $4.alignOfs);
 		sect_RelBytes(n, $7);
 		sect_AlignPC($4.alignment, $4.alignOfs);
-	}
-;
-
-ds_list:
-	  %empty {}
-	| ds_args trailing_comma {
-		$$ = std::move($1);
 	}
 ;
 
