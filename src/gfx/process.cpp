@@ -64,11 +64,14 @@ public:
 		return nullptr;
 	}
 
-	size_t size() const {
-		return std::count_if(RANGE(_colors), [](std::optional<Rgba> const &slot) {
+	// Counts all visible opaque colors in the image, not including any background color.
+	size_t nbVisibleColors() const {
+		size_t nbOpaqueColors = std::count_if(RANGE(_colors), [](std::optional<Rgba> const &slot) {
 			return slot.has_value() && slot->isOpaque();
 		});
+		return nbOpaqueColors - (options.bgColor.has_value() && options.bgColor->isOpaque());
 	}
+
 	decltype(_colors) const &raw() const { return _colors; }
 
 	auto begin() const -> decltype(_colors)::const_iterator { return _colors.begin(); }
@@ -90,13 +93,13 @@ struct Image {
 	};
 	std::pair<GrayscaleResult, std::optional<Rgba>> isSuitableForGrayscale() const {
 		// Check that all of the grays don't fall into the same "bin"
-		if (size_t nbVisibleColors = options.maxOpaqueColors() - options.bgColor.has_value();
-		    colors.size() > nbVisibleColors) { // Apply the Pigeonhole Principle
+		if (size_t nbVisibleColors = colors.nbVisibleColors();
+		    nbVisibleColors > options.maxOpaqueColors()) { // Apply the Pigeonhole Principle
 			verbosePrint(
 			    VERB_DEBUG,
-			    "Too many colors for grayscale sorting (%zu > %zu)\n",
-			    colors.size(),
-			    nbVisibleColors
+			    "Too many colors for grayscale sorting (%zu > %" PRIu8 ")\n",
+			    colors.nbVisibleColors(),
+			    options.maxOpaqueColors()
 			);
 			return {GrayscaleResult::GRAY_TOO_MANY, std::nullopt};
 		}
@@ -997,7 +1000,7 @@ void process(Png &&png) {
 		case Image::GRAY_OK:
 			break;
 		case Image::GRAY_TOO_MANY:
-			fatal("%s too many colors (%zu)", prefix, image.colors.size());
+			fatal("%s too many colors (%zu)", prefix, image.colors.nbVisibleColors());
 		case Image::GRAY_NONGRAY:
 			fatal("%s a non-gray color #%08x", prefix, color->toCSS());
 		case Image::GRAY_CONFLICT:
