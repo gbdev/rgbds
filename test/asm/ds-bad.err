@@ -6,4 +6,6 @@ error: Section "test2" cannot contain code or data (not `ROM0` or `ROMX`)
     at ds-bad.asm(8)
 error: Section "test2" cannot contain code or data (not `ROM0` or `ROMX`)
     at ds-bad.asm(9)
-Assembly aborted with 3 errors
+error: Section "test2" cannot contain code or data (not `ROM0` or `ROMX`)
+    at ds-bad.asm(10)
+Assembly aborted with 4 errors
