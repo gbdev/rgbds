@@ -148,7 +148,7 @@ void cli_ParseArgs(
 				curArgv = argv;
 			} else {
 				std::vector<char *> &vec = atFileStack.back().argv;
-				curArgc = vec.size();
+				curArgc = vec.size() - 1; // Don't count the `nullptr` arg vector terminator!
 				curArgv = vec.data();
 			}
 		}
