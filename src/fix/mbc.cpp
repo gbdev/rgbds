@@ -152,6 +152,9 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 	};
 
 	switch (*ptr++) {
+	default:
+		fatalUnknownMBC(name);
+
 	case 'R': // ROM / ROM_ONLY
 	case 'r':
 		tryReadSlice("OM");
@@ -167,10 +170,14 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 	case 'M': // MBC{1, 2, 3, 5, 6, 7} / MMM01
 	case 'm':
 		switch (*ptr++) {
+		default:
+			fatalUnknownMBC(name);
 		case 'B':
 		case 'b':
 			tryReadSlice("C");
 			switch (*ptr++) {
+			default:
+				fatalUnknownMBC(name);
 			case '1':
 				mbc = MBC1;
 				break;
@@ -214,6 +221,8 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 	case 'T': // TAMA5 / TPP1
 	case 't':
 		switch (*ptr++) {
+		default:
+			fatalUnknownMBC(name);
 		case 'A':
 			tryReadSlice("MA5");
 			mbc = BANDAI_TAMA5;
@@ -280,6 +289,9 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 		skipMBCSpace(ptr);
 
 		switch (*ptr++) {
+		default:
+			fatalUnknownMBC(name);
+
 		case 'B': // BATTERY
 		case 'b':
 			tryReadSlice("ATTERY");
@@ -295,6 +307,8 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 		case 'R': // RAM or RUMBLE
 		case 'r':
 			switch (*ptr++) {
+			default:
+				fatalUnknownMBC(name);
 			case 'U':
 			case 'u':
 				tryReadSlice("MBLE");
