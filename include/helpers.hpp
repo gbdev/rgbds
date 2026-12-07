@@ -22,7 +22,10 @@ static inline void unreachable_() {
 #endif
 
 // Ideally we'd use `[[assume()]]`, but it has insufficient compiler support
-#ifdef NDEBUG
+#ifdef LCOV_COVERAGE
+	// Avoid branch coverage for our `assume` assertions, which never take the false branch
+	#define assume(x)
+#elif defined(NDEBUG)
 	#ifdef _MSC_VER
 		#define assume(x) __assume(x)
 	#else
