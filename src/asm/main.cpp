@@ -527,13 +527,11 @@ int main(int argc, char *argv[]) {
 		usage.printAndExit("No input file specified (pass \"-\" to read from standard input)");
 	}
 
-	// LCOV_EXCL_START
 	verbosePrint(
 	    VERB_NOTICE,
 	    "Assembling \"%s\"\n",
 	    *localOptions.inputFileName == "-" ? "<stdin>" : localOptions.inputFileName->c_str()
 	);
-	// LCOV_EXCL_STOP
 
 	if (localOptions.dependFileName) {
 		if (!options.targetFileName) {
