@@ -11,6 +11,8 @@ case $# in
 	*) echo >&2 "Usage: $0 <os> [<toolset>]" && exit 1 ;;
 esac
 
+progs="bison make cmake"
+
 case "${OS%%-*}" in
 	ubuntu|debian)
 		pkgs=bison
@@ -25,6 +27,9 @@ case "${OS%%-*}" in
 			;;
 			g++-10 | lcov)
 				pkgs="$pkgs libpng-dev pkgconf python3-pil $TOOLSET"
+				if [ "$TOOLSET" = "lcov" ]; then
+					progs="$progs lcov"
+				fi
 				TOOLSET=
 			;;
 			'' | g++ | clang++)
@@ -94,7 +99,7 @@ echo ::group::PATH
 echo "PATH=($PATH)" | sed 's/:/\n      /g'
 echo ::endgroup::
 
-for prog in bison make cmake; do
+for prog in $progs; do
 	printf '::group::' # No line terminator, the next command's first line becomes the group's title.
 	$prog --version
 	type $prog
