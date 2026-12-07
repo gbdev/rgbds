@@ -328,7 +328,6 @@ static std::pair<std::vector<size_t>, std::vector<Palette>>
 	auto [mappings, nbPalettes] = overloadAndRemove(colorSets);
 	assume(mappings.size() == colorSets.size());
 
-	// LCOV_EXCL_START
 	// Ideally we'd use an implicit `[&]` capture, but C++20 P0588R1 (which allows "reference to
 	// local binding declared in enclosing function") is not sufficiently supported by clang.
 	verboseDo(VERB_INFO, [&mappingsV = mappings, &nbPalettesV = nbPalettes]() {
@@ -342,7 +341,6 @@ static std::pair<std::vector<size_t>, std::vector<Palette>>
 			fprintf(stderr, "%zu -> %zu\n", i, mappingsV[i]);
 		}
 	});
-	// LCOV_EXCL_STOP
 
 	std::vector<Palette> palettes(nbPalettes);
 
@@ -467,13 +465,11 @@ static std::pair<std::vector<size_t>, std::vector<Palette>>
 }
 
 static void outputPalettes(std::vector<Palette> const &palettes) {
-	// LCOV_EXCL_START
 	verboseDo(VERB_INFO, [&]() {
 		for (Palette const &palette : palettes) {
 			fprintf(stderr, "- { %s }\n", listCGBColors(palette).c_str());
 		}
 	});
-	// LCOV_EXCL_STOP
 
 	if (size_t nbPals = palettes.size(); nbPals > options.nbPalettes) {
 		// If the palette generation is wrong, other (dependee) operations are likely to be
@@ -977,7 +973,6 @@ void process(Png &&png) {
 	verbosePrint(VERB_NOTICE, "Reading tiles...\n");
 	Image image(std::move(png)); // This also sets `hasTransparentPixels` as a side effect
 
-	// LCOV_EXCL_START
 	verboseDo(VERB_INFO, [&]() {
 		fputs("Image colors: [ ", stderr);
 		for (std::optional<Rgba> const &slot : image.colors) {
@@ -988,7 +983,6 @@ void process(Png &&png) {
 		}
 		fputs("]\n", stderr);
 	});
-	// LCOV_EXCL_STOP
 
 	if (options.palSpecType == Options::DMG) {
 		char const *prefix =
@@ -1153,13 +1147,11 @@ continue_visiting_tiles:;
 	    colorSets.size(),
 	    colorSets.size() != 1 ? "s" : ""
 	);
-	// LCOV_EXCL_START
 	verboseDo(VERB_INFO, [&]() {
 		for (ColorSet const &colorSet : colorSets) {
 			fprintf(stderr, "- [%s]\n", listCGBColors(colorSet).c_str());
 		}
 	});
-	// LCOV_EXCL_STOP
 
 	if (colorSets.empty()) {
 		fatal("Image does not contain any colors");

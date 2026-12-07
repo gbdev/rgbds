@@ -321,7 +321,6 @@ bool fstk_FileError(std::string const &path, char const *description) {
 		error("Error opening %s file \"%s\": %s", description, path.c_str(), strerror(errno));
 	} else {
 		failedOnMissingInclude = true;
-		// LCOV_EXCL_START
 		if (options.missingIncludeState == GEN_EXIT) {
 			verbosePrint(
 			    VERB_NOTICE,
@@ -333,7 +332,6 @@ bool fstk_FileError(std::string const &path, char const *description) {
 			return true;
 		}
 		assume(options.missingIncludeState == GEN_CONTINUE);
-		// LCOV_EXCL_STOP
 	}
 	return false;
 }

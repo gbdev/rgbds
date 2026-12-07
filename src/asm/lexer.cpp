@@ -351,7 +351,7 @@ void LexerState::setFileAsNextState(std::string const &filePath, bool updateStat
 	if (filePath == "-") {
 		path = "<stdin>";
 		fd = STDIN_FILENO;
-		verbosePrint(VERB_INFO, "Opening stdin\n"); // LCOV_EXCL_LINE
+		verbosePrint(VERB_INFO, "Opening stdin\n");
 	} else {
 		struct stat statBuf;
 		if (stat(filePath.c_str(), &statBuf) != 0) {
@@ -378,11 +378,8 @@ void LexerState::setFileAsNextState(std::string const &filePath, bool updateStat
 				// LCOV_EXCL_STOP
 			}
 
-			// LCOV_EXCL_START
 			verbosePrint(VERB_INFO, "File \"%s\" is fully read\n", path.c_str());
-			// LCOV_EXCL_STOP
 		} else {
-			// LCOV_EXCL_START
 			if (statBuf.st_size == 0) {
 				verbosePrint(VERB_INFO, "File \"%s\" is empty\n", path.c_str());
 			} else {
@@ -390,7 +387,6 @@ void LexerState::setFileAsNextState(std::string const &filePath, bool updateStat
 				    VERB_INFO, "Failed to stat file \"%s\": %s\n", path.c_str(), strerror(errno)
 				);
 			}
-			// LCOV_EXCL_STOP
 
 			// Have a fallback if measuring the file size failed
 			fd = open(path.c_str(), O_RDONLY);
@@ -400,7 +396,7 @@ void LexerState::setFileAsNextState(std::string const &filePath, bool updateStat
 				// LCOV_EXCL_STOP
 			}
 
-			verbosePrint(VERB_INFO, "File \"%s\" is opened\n", path.c_str()); // LCOV_EXCL_LINE
+			verbosePrint(VERB_INFO, "File \"%s\" is opened\n", path.c_str());
 		}
 	}
 
@@ -434,7 +430,7 @@ void LexerState::setFileAsNextState(std::string const &filePath, bool updateStat
 		content.ptr = std::shared_ptr<char[]>(vec, vec->data());
 		content.size = vec->size();
 
-		verbosePrint(VERB_INFO, "File \"%s\" is fully read\n", path.c_str()); // LCOV_EXCL_LINE
+		verbosePrint(VERB_INFO, "File \"%s\" is fully read\n", path.c_str());
 	}
 
 	offset = 0;
@@ -2313,26 +2309,21 @@ yy::parser::symbol_type yylex() {
 	lexerState->atLineStart = token.type == T_(NEWLINE) || token.type == T_(EOB);
 
 	if (std::holds_alternative<uint32_t>(token.value)) {
-		// LCOV_EXCL_START
 		verbosePrint(
 		    VERB_TRACE,
 		    "Lexed `%s` token (0x%" PRIX32 ")\n",
 		    yy::parser::symbol_type(token.type).name(),
 		    std::get<uint32_t>(token.value)
 		);
-		// LCOV_EXCL_STOP
 		return yy::parser::symbol_type(token.type, std::get<uint32_t>(token.value));
 	} else if (std::holds_alternative<std::string>(token.value)) {
-		// LCOV_EXCL_START
 		verboseDo(VERB_TRACE, [&]() {
 			fprintf(stderr, "Lexed `%s` token (", yy::parser::symbol_type(token.type).name());
 			verboseOutputString(std::get<std::string>(token.value));
 			fputs(")\n", stderr);
 		});
-		// LCOV_EXCL_STOP
 		return yy::parser::symbol_type(token.type, std::get<std::string>(token.value));
 	} else if (std::holds_alternative<InternedStr>(token.value)) {
-		// LCOV_EXCL_START
 		verboseDo(VERB_TRACE, [&]() {
 			fprintf(
 			    stderr, "Lexed `%s` token (interned ", yy::parser::symbol_type(token.type).name()
@@ -2340,12 +2331,9 @@ yy::parser::symbol_type yylex() {
 			verboseOutputString(std::get<InternedStr>(token.value).str());
 			fputs(")\n", stderr);
 		});
-		// LCOV_EXCL_STOP
 		return yy::parser::symbol_type(token.type, std::get<InternedStr>(token.value));
 	} else {
-		// LCOV_EXCL_START
 		verbosePrint(VERB_TRACE, "Lexed `%s` token\n", yy::parser::symbol_type(token.type).name());
-		// LCOV_EXCL_STOP
 		assume(std::holds_alternative<std::monostate>(token.value));
 		return yy::parser::symbol_type(token.type);
 	}
@@ -2396,7 +2384,6 @@ static Capture makeCapture(char const *name, InvocableR<int, int> auto callback)
 		}
 	}
 
-	// LCOV_EXCL_START
 	verboseDo(VERB_TRACE, [&]() {
 		if (capture.span.ptr) {
 			fprintf(stderr, "Captured %s (", name);
@@ -2404,7 +2391,6 @@ static Capture makeCapture(char const *name, InvocableR<int, int> auto callback)
 			fputs(")\n", stderr);
 		}
 	});
-	// LCOV_EXCL_STOP
 
 	assume(!lexerState->atLineStart); // `skipToLeadingKeyword` moves past the start of the line
 
