@@ -250,7 +250,7 @@ profile:
 # Use `./contrib/coverage.bash`.
 coverage:
 	$Qenv ${MAKE} \
-		CXXFLAGS="-ggdb3 -Og --coverage -fno-omit-frame-pointer -fno-optimize-sibling-calls"
+		CXXFLAGS="-ggdb3 -Og -DLCOV_COVERAGE --coverage -fno-omit-frame-pointer -fno-optimize-sibling-calls"
 
 # Target used in development to format source code with clang-format.
 format:

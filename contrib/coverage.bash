@@ -57,14 +57,18 @@ gcov src/**/*.cpp
 mkdir -p coverage
 
 # Generate coverage report, excluding Bison-generated files
-# Ignore errors with inconsistent coverage, since some may be false positives
 COVERAGE_INFO=coverage/coverage.info
-lcov -c --no-external --branch-coverage --ignore-errors inconsistent,inconsistent \
-	--filter branch,branch_region,function,line,range,region,trivial -d . -o "$COVERAGE_INFO"
-lcov --branch-coverage  --ignore-errors inconsistent,inconsistent -r "$COVERAGE_INFO" \
-	src/asm/parser.{hpp,cpp} src/link/script.{hpp,cpp} -o "$COVERAGE_INFO"
-genhtml --dark-mode --num-spaces 4 --branch-coverage --ignore-errors inconsistent,inconsistent \
-	--merge-aliases --suppress-aliases -f -s -o coverage/ "$COVERAGE_INFO"
+# Ignore errors with inconsistent coverage, since some may be false positives
+LCOV_FLAGS="--branch-coverage --ignore-errors inconsistent,inconsistent"
+# shellcheck disable=SC2086 # (This word splitting of `$LCOV_FLAGS` is intentional.)
+{
+lcov $LCOV_FLAGS -c --no-external -d . -o "$COVERAGE_INFO" \
+	--filter branch,branch_region,function,line,range,region,trivial
+lcov $LCOV_FLAGS -r "$COVERAGE_INFO" -o "$COVERAGE_INFO" \
+	src/asm/parser.{hpp,cpp} src/link/script.{hpp,cpp}
+genhtml $LCOV_FLAGS --dark-mode --num-spaces 4 --frames --show-details \
+	--merge-aliases --suppress-aliases -o coverage/ "$COVERAGE_INFO"
+}
 
 if "$open_report"; then
 	# Open the report in the preferred web browser
