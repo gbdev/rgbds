@@ -4,6 +4,7 @@
 
 #include "fix/mbc.hpp"
 
+#include <algorithm> // all_of
 #include <optional>
 #include <stdint.h>
 #include <stdio.h>
@@ -103,13 +104,6 @@ static void skipMBCSpace(char const *&ptr) {
 	ptr += strspn(ptr, " \t_");
 }
 
-static char normalizeMBCChar(char c) {
-	if (c == '_') {
-		return ' '; // Treat underscores as spaces
-	}
-	return toUpper(c); // Uppercase for comparison with `mbc_Name`s
-}
-
 [[noreturn]]
 static void fatalUnknownMBC(char const *name) {
 	fatal("Unknown MBC \"%s\"\n%s", name, acceptedMBCNames);
@@ -143,9 +137,13 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 	uint16_t mbc = UINT16_MAX;
 
 	auto tryReadSlice = [&ptr, &name](char const *expected) {
-		while (*expected) {
+		// The `expected` value should be uppercase, with spaces not underscores
+		assume(std::all_of(expected, expected + strlen(expected), [](char c) {
+			return c != '_' && !isLower(c);
+		}));
+		for (; *expected; ++ptr, ++expected) {
 			// If `name` is too short, the character will be '\0' and this will return `false`
-			if (normalizeMBCChar(*ptr++) != *expected++) {
+			if ((*ptr == '_' ? ' ' : toUpper(*ptr)) != *expected) {
 				fatalUnknownMBC(name);
 			}
 		}
@@ -155,7 +153,7 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 	default:
 		fatalUnknownMBC(name);
 
-	case 'R': // ROM / ROM_ONLY
+	case 'R': // ROM or ROM_ONLY
 	case 'r':
 		tryReadSlice("OM");
 		// Handle optional " ONLY"
@@ -167,7 +165,7 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 		mbc = ROM;
 		break;
 
-	case 'M': // MBC{1, 2, 3, 5, 6, 7} / MMM01
+	case 'M': // MBC{1, 2, 3, 5, 6, 7} or MMM01
 	case 'm':
 		switch (*ptr++) {
 		default:
@@ -218,16 +216,18 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 		mbc = BANDAI_TAMA5;
 		break;
 
-	case 'T': // TAMA5 / TPP1
+	case 'T': // TAMA5 or TPP1
 	case 't':
 		switch (*ptr++) {
 		default:
 			fatalUnknownMBC(name);
 		case 'A':
+		case 'a':
 			tryReadSlice("MA5");
 			mbc = BANDAI_TAMA5;
 			break;
 		case 'P':
+		case 'p':
 			tryReadSlice("P1");
 			// Parse version
 			skipMBCSpace(ptr);
@@ -298,7 +298,7 @@ MbcType mbc_ParseName(char const *name, uint8_t &tpp1Major, uint8_t &tpp1Minor) 
 			features |= BATTERY;
 			break;
 
-		case 'M':
+		case 'M': // MULTIRUMBLE
 		case 'm':
 			tryReadSlice("ULTIRUMBLE");
 			features |= MULTIRUMBLE;
