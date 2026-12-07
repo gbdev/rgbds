@@ -59,9 +59,12 @@ mkdir -p coverage
 # Generate coverage report, excluding Bison-generated files
 # Ignore errors with inconsistent coverage, since some may be false positives
 COVERAGE_INFO=coverage/coverage.info
-lcov -c --no-external --ignore-errors inconsistent,inconsistent -d . -o "$COVERAGE_INFO"
-lcov --ignore-errors inconsistent,inconsistent -r "$COVERAGE_INFO" src/asm/parser.{hpp,cpp} src/link/script.{hpp,cpp} -o "$COVERAGE_INFO"
-genhtml --dark-mode --num-spaces 4 -f -s -o coverage/ "$COVERAGE_INFO"
+lcov -c --no-external --branch-coverage --ignore-errors inconsistent,inconsistent \
+	--filter branch,branch_region,function,line,range,region,trivial -d . -o "$COVERAGE_INFO"
+lcov --branch-coverage  --ignore-errors inconsistent,inconsistent -r "$COVERAGE_INFO" \
+	src/asm/parser.{hpp,cpp} src/link/script.{hpp,cpp} -o "$COVERAGE_INFO"
+genhtml --dark-mode --num-spaces 4 --branch-coverage --ignore-errors inconsistent,inconsistent \
+	--merge-aliases --suppress-aliases -f -s -o coverage/ "$COVERAGE_INFO"
 
 if "$open_report"; then
 	# Open the report in the preferred web browser
