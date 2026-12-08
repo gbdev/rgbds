@@ -1474,22 +1474,18 @@ relocexpr_no_str:
 		$$.makeNumber(result < 0 ? -1 : result > 0 ? 1 : 0);
 	}
 	| OP_STRFIND LPAREN string COMMA string RPAREN {
-		size_t pos = $3.find($5);
-		$$.makeNumber(pos != std::string::npos ? pos : -1);
+		$$.makeNumber(act_CodePointPos($3, $3.find($5), "STRFIND"));
 	}
 	| OP_STRRFIND LPAREN string COMMA string RPAREN {
-		size_t pos = $3.rfind($5);
-		$$.makeNumber(pos != std::string::npos ? pos : -1);
+		$$.makeNumber(act_CodePointPos($3, $3.rfind($5), "STRRFIND"));
 	}
 	| OP_STRIN LPAREN string COMMA string RPAREN {
 		warning(WARNING_OBSOLETE, "`STRIN` is deprecated; use 0-indexed `STRFIND` instead");
-		size_t pos = $3.find($5);
-		$$.makeNumber(pos != std::string::npos ? pos + 1 : 0);
+		$$.makeNumber(act_CodePointPos($3, $3.find($5), "STRIN") + 1);
 	}
 	| OP_STRRIN LPAREN string COMMA string RPAREN {
 		warning(WARNING_OBSOLETE, "`STRRIN` is deprecated; use 0-indexed `STRRFIND` instead");
-		size_t pos = $3.rfind($5);
-		$$.makeNumber(pos != std::string::npos ? pos + 1 : 0);
+		$$.makeNumber(act_CodePointPos($3, $3.rfind($5), "STRRIN") + 1);
 	}
 	| OP_STRLEN LPAREN string RPAREN {
 		$$.makeNumber(act_StringLen($3, true));

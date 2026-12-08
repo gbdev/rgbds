@@ -40,6 +40,8 @@ int32_t act_CharVal(std::string const &str);
 int32_t act_CharVal(std::string const &str, int32_t negIdx);
 uint8_t act_StringByte(std::string const &str, int32_t negIdx);
 
+size_t act_CodePointPos(std::string const &str, size_t bytePos, char const *functionName);
+
 size_t act_StringLen(std::string const &str, bool printErrors);
 std::string
     act_StringSlice(std::string const &str, int32_t negStart, std::optional<int32_t> negStop);
