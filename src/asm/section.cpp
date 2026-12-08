@@ -752,14 +752,14 @@ static void writeByte(uint8_t byte) {
 
 static void writeWord(uint16_t value) {
 	writeByte(value & 0xFF);
-	writeByte(value >> 8);
+	writeByte(value >> CHAR_BIT);
 }
 
 static void writeLong(uint32_t value) {
 	writeByte(value & 0xFF);
-	writeByte(value >> 8);
-	writeByte(value >> 16);
-	writeByte(value >> 24);
+	writeByte(value >> CHAR_BIT);
+	writeByte(value >> CHAR_BIT * 2);
+	writeByte(value >> CHAR_BIT * 3);
 }
 
 static void createPatch(PatchType type, Expression const &expr, uint32_t pcShift) {
@@ -832,7 +832,7 @@ void sect_ByteString(std::vector<int32_t> const &str) {
 	}
 
 	for (int32_t unit : str) {
-		if (!checkNBit(unit, 8, "All character units")) {
+		if (!checkNBit(unit, CHAR_BIT, "All character units")) {
 			break;
 		}
 	}
@@ -848,7 +848,7 @@ void sect_WordString(std::vector<int32_t> const &str) {
 	}
 
 	for (int32_t unit : str) {
-		if (!checkNBit(unit, 16, "All character units")) {
+		if (!checkNBit(unit, CHAR_BIT * 2, "All character units")) {
 			break;
 		}
 	}

@@ -52,7 +52,7 @@ static int64_t readLong(FILE *file) {
 	uint32_t value = 0;
 
 	// Read the little-endian value byte by byte
-	for (uint8_t shift = 0; shift < sizeof(value) * CHAR_BIT; shift += 8) {
+	for (uint8_t shift = 0; shift < sizeof(value) * CHAR_BIT; shift += CHAR_BIT) {
 		int byte = getc(file);
 
 		if (byte == EOF) {

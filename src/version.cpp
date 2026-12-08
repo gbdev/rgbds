@@ -2,7 +2,11 @@
 
 #include "version.hpp"
 
+#include <limits.h> // CHAR_BIT
+
 #include "helpers.hpp"
+
+static_assert(CHAR_BIT == 8, "CHAR_BIT (bits per byte) must be 8");
 
 #ifdef __clang__
 	#if __has_feature(address_sanitizer) && !defined(__SANITIZE_ADDRESS__)

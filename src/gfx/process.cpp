@@ -498,7 +498,7 @@ static void outputPalettes(std::vector<Palette> const &palettes) {
 				// Will output `UINT16_MAX` for unused slots
 				uint16_t color = palette.colors[i];
 				output->sputc(color & 0xFF);
-				output->sputc(color >> 8);
+				output->sputc(color >> CHAR_BIT);
 			}
 		}
 	}
@@ -511,7 +511,7 @@ static void hashBitplanes(uint16_t bitplanes, uint16_t &hash) {
 		// flip; vertical mirroring is already taken care of because the symmetric line will be
 		// XOR'd the same way. (This can trivially create some collisions, but real-world tile data
 		// generally doesn't trigger them.)
-		hash ^= flipTable[bitplanes >> 8] << 8 | flipTable[bitplanes & 0xFF];
+		hash ^= flipTable[bitplanes >> CHAR_BIT] << CHAR_BIT | flipTable[bitplanes & 0xFF];
 	}
 }
 
@@ -551,7 +551,7 @@ public:
 
 	TileData(std::array<uint8_t, 16> &&raw) : _data(raw), _hash(0) {
 		for (uint8_t y = 0; y < TILE_HEIGHT; ++y) {
-			uint16_t bitplanes = _data[y * 2] | _data[y * 2 + 1] << 8;
+			uint16_t bitplanes = _data[y * 2] | _data[y * 2 + 1] << CHAR_BIT;
 			hashBitplanes(bitplanes, _hash);
 		}
 	}
@@ -563,7 +563,7 @@ public:
 			hashBitplanes(bitplanes, _hash);
 
 			_data[writeIndex++] = bitplanes & 0xFF;
-			_data[writeIndex++] = bitplanes >> 8;
+			_data[writeIndex++] = bitplanes >> CHAR_BIT;
 		}
 	}
 
@@ -672,7 +672,7 @@ static void outputUnoptimizedTileData(
 			if (tileIdx < nbKeptTiles) {
 				output->sputc(bitplanes & 0xFF);
 				if (options.bitDepth == 2) {
-					output->sputc(bitplanes >> 8);
+					output->sputc(bitplanes >> CHAR_BIT);
 				}
 			}
 		}
@@ -805,7 +805,7 @@ static UniqueTiles dedupTiles(
 		}
 
 		std::array<uint8_t, 16> tile;
-		size_t const tileSize = options.bitDepth * 8;
+		size_t const tileSize = options.bitDepth * CHAR_BIT;
 		for (;;) {
 			// It's okay to cast between character types.
 			size_t len = inputTileset->sgetn(reinterpret_cast<char *>(tile.data()), tileSize);
@@ -817,9 +817,9 @@ static UniqueTiles dedupTiles(
 				    options.inputTileset.c_str(),
 				    tileSize
 				);
-			} else if (len == 8) {
+			} else if (len == CHAR_BIT) {
 				// Expand the tile data to 2bpp.
-				for (size_t i = 8; i--;) {
+				for (size_t i = CHAR_BIT; i--;) {
 					tile[i * 2 + 1] = 0;
 					tile[i * 2] = tile[i];
 				}

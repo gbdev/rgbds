@@ -3,6 +3,7 @@
 #ifndef RGBDS_GFX_RGBA_HPP
 #define RGBDS_GFX_RGBA_HPP
 
+#include <limits.h>
 #include <stdint.h>
 #include <string>
 
@@ -18,7 +19,8 @@ struct Rgba {
 	    : red(r), green(g), blue(b), alpha(a) {}
 	// Constructs the color from a "packed" RGBA representation (0xRRGGBBAA)
 	explicit constexpr Rgba(uint32_t rgba = 0)
-	    : red(rgba >> 24), green(rgba >> 16), blue(rgba >> 8), alpha(rgba) {}
+	    : red(rgba >> CHAR_BIT * 3), green(rgba >> CHAR_BIT * 2), blue(rgba >> CHAR_BIT),
+	      alpha(rgba) {}
 
 	// Returns this RGBA as a 32-bit number that can be printed in hex (`#%08x`)
 	// to yield its CSS representation (`#rrggbbaa`).
@@ -26,7 +28,7 @@ struct Rgba {
 		constexpr auto shl = [](uint8_t val, unsigned shift) {
 			return static_cast<uint32_t>(val) << shift;
 		};
-		return shl(red, 24) | shl(green, 16) | shl(blue, 8) | shl(alpha, 0);
+		return shl(red, CHAR_BIT * 3) | shl(green, CHAR_BIT * 2) | shl(blue, CHAR_BIT) | alpha;
 	}
 	bool operator==(Rgba const &rhs) const { return toCSS() == rhs.toCSS(); }
 

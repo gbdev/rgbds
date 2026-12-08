@@ -49,7 +49,7 @@ static uint8_t singleToHex(char c) {
 }
 
 static uint16_t toWord(uint8_t low, uint8_t high) {
-	return high << 8 | low;
+	return high << CHAR_BIT | low;
 }
 
 void parseInlinePalSpec(char const * const rawArg) {

@@ -281,7 +281,7 @@ static int32_t computeRPNExpr(Expression const &expr, std::vector<Symbol> const 
 
 		case RPN_BANK_SYM: {
 			uint32_t symID = 0;
-			for (uint8_t shift = 0; shift < 32; shift += 8) {
+			for (uint8_t shift = 0; shift < sizeof(symID) * CHAR_BIT; shift += CHAR_BIT) {
 				symID |= getRPNByte(rpnBuffer, size, expr) << shift;
 			}
 
@@ -428,14 +428,14 @@ static int32_t computeRPNExpr(Expression const &expr, std::vector<Symbol> const 
 
 		case RPN_CONST:
 			value = 0;
-			for (uint8_t shift = 0; shift < 32; shift += 8) {
+			for (uint8_t shift = 0; shift < sizeof(value) * CHAR_BIT; shift += CHAR_BIT) {
 				value |= getRPNByte(rpnBuffer, size, expr) << shift;
 			}
 			break;
 
 		case RPN_SYM: {
 			uint32_t symID = 0;
-			for (uint8_t shift = 0; shift < 32; shift += 8) {
+			for (uint8_t shift = 0; shift < sizeof(symID) * CHAR_BIT; shift += CHAR_BIT) {
 				symID |= getRPNByte(rpnBuffer, size, expr) << shift;
 			}
 
@@ -597,11 +597,11 @@ static void applyFilePatches(Section &section, Section &dataSection) {
 		} else {
 			// Patch a certain number of bytes
 			if (typeSize < sizeof(int)) {
-				checkPatchSize(patch.rpn, value, typeSize * 8);
+				checkPatchSize(patch.rpn, value, typeSize * CHAR_BIT);
 			}
 			for (uint8_t i = 0; i < typeSize; ++i) {
 				dataSection.data[offset + i] = value & 0xFF;
-				value >>= 8;
+				value >>= CHAR_BIT;
 			}
 		}
 	}

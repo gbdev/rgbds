@@ -5,6 +5,7 @@
 #include "opmath.hpp"
 
 #include <bit>
+#include <limits.h>
 #include <stdint.h>
 
 #include "helpers.hpp" // assume
@@ -128,7 +129,7 @@ int32_t op_neg(int32_t value) {
 }
 
 int32_t op_high(int32_t value) {
-	return static_cast<int32_t>(static_cast<uint32_t>(value) >> 8 & 0xFF);
+	return static_cast<int32_t>(static_cast<uint32_t>(value) >> CHAR_BIT & 0xFF);
 }
 
 int32_t op_low(int32_t value) {
