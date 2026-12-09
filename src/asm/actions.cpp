@@ -281,6 +281,39 @@ static void errorInvalidUTF8Byte(uint8_t byte, char const *functionName) {
 	error("%s: Invalid UTF-8 byte 0x%02hhX", functionName, byte);
 }
 
+// Converts a UTF-8 byte index to a codepoint index; returns -1 for `std::string::npos`.
+size_t act_CodePointPos(std::string const &str, size_t bytePos, char const *functionName) {
+	size_t pos = -1;
+
+	if (bytePos == std::string::npos) {
+		return pos;
+	}
+
+	Utf8Decoder decoder;
+
+	for (size_t i = 0; i <= bytePos; ++i) {
+		uint8_t byte = static_cast<uint8_t>(str[i]);
+
+		switch (decoder.update(byte)) {
+		case UTF8_REJECT:
+			errorInvalidUTF8Byte(byte, functionName);
+			decoder.state = UTF8_ACCEPT;
+			[[fallthrough]];
+		case UTF8_ACCEPT:
+			++pos;
+			break;
+		}
+	}
+
+	// Check for partial code point.
+	if (decoder.state != UTF8_ACCEPT) {
+		error("%s: Incomplete UTF-8 character", functionName);
+		++pos;
+	}
+
+	return pos;
+}
+
 size_t act_StringLen(std::string const &str, bool printErrors) {
 	size_t len = 0;
 	Utf8Decoder decoder;

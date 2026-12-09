@@ -1,0 +1,19 @@
+warning: `STRIN` is deprecated; use 0-indexed `STRFIND` instead [-Wobsolete]
+    at strfind-utf-8.asm(5)
+warning: `STRRIN` is deprecated; use 0-indexed `STRRFIND` instead [-Wobsolete]
+    at strfind-utf-8.asm(6)
+warning: `STRRIN` is deprecated; use 0-indexed `STRRFIND` instead [-Wobsolete]
+    at strfind-utf-8.asm(7)
+error: STRFIND: Incomplete UTF-8 character
+    at strfind-utf-8.asm(9)
+error: STRRFIND: Incomplete UTF-8 character
+    at strfind-utf-8.asm(10)
+warning: `STRIN` is deprecated; use 0-indexed `STRFIND` instead [-Wobsolete]
+    at strfind-utf-8.asm(12)
+error: STRIN: Incomplete UTF-8 character
+    at strfind-utf-8.asm(12)
+warning: `STRRIN` is deprecated; use 0-indexed `STRRFIND` instead [-Wobsolete]
+    at strfind-utf-8.asm(13)
+error: STRRIN: Incomplete UTF-8 character
+    at strfind-utf-8.asm(13)
+Assembly aborted with 4 errors
