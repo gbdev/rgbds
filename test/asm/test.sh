@@ -49,7 +49,7 @@ tryCmp () {
 
 # Add the version constants test, outputting the closest tag to the HEAD
 if git -c safe.directory='*' describe --tags --abbrev=0 >version.out; then
-	$RGBASM --version >>version.out
+	"$RGBASM" --version >>version.out
 	cat >version.asm <<EOF
 IF !DEF(__RGBDS_RC__)
 	PRINTLN "v{d:__RGBDS_MAJOR__}.{d:__RGBDS_MINOR__}.{d:__RGBDS_PATCH__}"
@@ -83,7 +83,7 @@ for i in *.asm notexist.asm; do
 		fi
 		rm -f "$o" # Delete any previous object file so it will only exist if RGBASM creates one.
 		if [ -z "$variant" ]; then
-			"$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" "$i" >"$output" 2>"$errput"
+			"$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" "$i" >"$output" 2>"$errput"
 			desired_output=$desired_outname
 			desired_errput=$desired_errname
 		else
@@ -96,7 +96,7 @@ for i in *.asm notexist.asm; do
 			esac
 
 			# shellcheck disable=SC2002 # (This use of `cat` intentionally makes the input an unseekable pipe.)
-			cat "$i" | "$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" - >"$output" 2>"$errput"
+			cat "$i" | "$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" - >"$output" 2>"$errput"
 
 			# Use two otherwise unused files for temp storage
 			desired_output="$input"
@@ -215,7 +215,7 @@ evaluateDepTest () {
 	# so just test the normal variant
 	(( tests++ ))
 	echo "${bold}${green}${i}...${rescolors}${resbold}"
-	"$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" "$i"/a.asm >"$output" 2>"$errput"
+	"$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" "$i"/a.asm >"$output" 2>"$errput"
 
 	fixed_output="$input"
 	if type -t cygpath >/dev/null; then
