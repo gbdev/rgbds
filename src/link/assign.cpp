@@ -22,6 +22,7 @@
 
 #include "link/main.hpp"
 #include "link/output.hpp"
+#include "link/patch.hpp"
 #include "link/section.hpp"
 #include "link/symbol.hpp"
 #include "link/warning.hpp"
@@ -280,6 +281,7 @@ static void assignSection(Section &section, MemoryLocation const &location) {
 	for (Section &piece : section.pieces()) {
 		piece.org = location.address;
 		piece.bank = location.bank;
+		patch_UpdateAssertionOffsets(piece);
 	}
 	out_AddSection(section);
 }

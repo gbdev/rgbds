@@ -490,6 +490,20 @@ Assertion &patch_AddAssertion() {
 	return assertions.emplace_front();
 }
 
+void patch_UpdateAssertionOffsets(Section const &section) {
+	// SECTION FRAGMENTs may have a nonzero offset after being assigned,
+	// which needs to be propagated to any assertions within them
+	if (section.offset == 0) {
+		return;
+	}
+	assume(section.modifier == SECTION_FRAGMENT);
+	for (Assertion &assert : assertions) {
+		if (assert.rpn.pcSection == &section) {
+			assert.rpn.pcOffset += section.offset;
+		}
+	}
+}
+
 void patch_CheckAssertions() {
 	verbosePrint(VERB_NOTICE, "Checking assertions...\n");
 

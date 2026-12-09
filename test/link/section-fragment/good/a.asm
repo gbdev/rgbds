@@ -5,3 +5,4 @@ X:
 	db 1
 
 assert WARN, X == 0
+assert WARN, @ == 2
