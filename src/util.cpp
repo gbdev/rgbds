@@ -4,6 +4,7 @@
 
 #include "util.hpp"
 
+#include <algorithm> // all_of
 #include <errno.h>
 #include <optional>
 #include <stdint.h>
@@ -88,6 +89,13 @@ bool startsIdentifier(int c) {
 
 bool continuesIdentifier(int c) {
 	return startsIdentifier(c) || isDigit<10>(c) || c == '#' || c == '$' || c == '@';
+}
+
+bool isValidNonlocalIdentifier(char const *str) {
+	return str[0] != '.' && startsIdentifier(str[0])
+	       && std::all_of(&str[1], str + strlen(str), [](char c) {
+		          return continuesIdentifier(c);
+	          });
 }
 
 // Parses a number from a string, moving the pointer to skip the parsed characters.
