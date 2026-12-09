@@ -170,16 +170,11 @@ static void updateSymbolFilename(Symbol &sym) {
 	}
 }
 
-static bool isValidIdentifier(std::string const &s) {
-	return !s.empty() && startsIdentifier(s[0])
-	       && std::all_of(s.begin() + 1, s.end(), [](char c) { return continuesIdentifier(c); });
-}
-
 static void alreadyDefinedError(Symbol const &sym, char const *asType) {
 	auto suggestion = [&]() {
 		std::string s;
 		if (auto const &contents = sym.type == SYM_EQUS ? sym.getEqus() : nullptr;
-		    contents && isValidIdentifier(*contents)) {
+		    contents && isValidNonlocalIdentifier(contents->c_str())) {
 			s.append(" (should it be {interpolated} to define its contents \"");
 			s.append(*contents);
 			s.append("\"?)");
