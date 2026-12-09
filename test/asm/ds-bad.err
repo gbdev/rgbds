@@ -1,5 +1,7 @@
 error: Expected constant expression: undefined symbol `unknown`
     at ds-bad.asm(3)
+warning: `DS` has 1 unused argument [-Wunused-ds-arg]
+    at ds-bad.asm(3)
 warning: Expression must be 8-bit; use `LOW()` to force 8-bit [-Wtruncation]
     at ds-bad.asm(4)
 error: Section "test2" cannot contain code or data (not `ROM0` or `ROMX`)

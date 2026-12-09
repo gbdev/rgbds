@@ -197,6 +197,7 @@ _rgbasm_completions() {
 				unmapped-char
 				unmatched-directive
 				unterminated-load
+				unused-ds-arg
 				user
 				all
 				extra

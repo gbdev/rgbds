@@ -1825,7 +1825,7 @@ ds:
 		sect_Skip($2, true);
 	}
 	| POP_DS uconst COMMA ds_args trailing_comma {
-		sect_RelBytes($2, $4);
+		sect_RelBytes($2, $4, true);
 	}
 	| POP_DS POP_ALIGN LBRACK align_spec RBRACK trailing_comma {
 		uint32_t n = sect_GetAlignBytes($4.alignment, $4.alignOfs);
@@ -1834,7 +1834,7 @@ ds:
 	}
 	| POP_DS POP_ALIGN LBRACK align_spec RBRACK COMMA ds_args trailing_comma {
 		uint32_t n = sect_GetAlignBytes($4.alignment, $4.alignOfs);
-		sect_RelBytes(n, $7);
+		sect_RelBytes(n, $7, false);
 		sect_AlignPC($4.alignment, $4.alignOfs);
 	}
 ;
