@@ -1,0 +1,19 @@
+error: STRFIND: Incomplete UTF-8 character
+    at strfind-invalid-utf-8.asm(1)
+error: STRFIND: Invalid UTF-8 byte 0x79
+    at strfind-invalid-utf-8.asm(3)
+error: STRRFIND: Invalid UTF-8 byte 0x79
+    at strfind-invalid-utf-8.asm(4)
+warning: `STRIN` is deprecated; use 0-indexed `STRFIND` instead [-Wobsolete]
+    at strfind-invalid-utf-8.asm(6)
+error: STRIN: Incomplete UTF-8 character
+    at strfind-invalid-utf-8.asm(6)
+warning: `STRIN` is deprecated; use 0-indexed `STRFIND` instead [-Wobsolete]
+    at strfind-invalid-utf-8.asm(8)
+error: STRIN: Invalid UTF-8 byte 0x79
+    at strfind-invalid-utf-8.asm(8)
+warning: `STRRIN` is deprecated; use 0-indexed `STRRFIND` instead [-Wobsolete]
+    at strfind-invalid-utf-8.asm(9)
+error: STRRIN: Invalid UTF-8 byte 0x79
+    at strfind-invalid-utf-8.asm(9)
+Assembly aborted with 6 errors
