@@ -3,6 +3,7 @@
 #include "cli.hpp"
 
 #include <errno.h>
+#include <forward_list>
 #include <fstream>
 #include <stdio.h>
 #include <string.h>
@@ -16,29 +17,20 @@
 
 using namespace std::literals;
 
-static void collectArg(
-    std::string &&arg, std::vector<std::string> &expanded, bool &positional, Usage usage
+static void expandAtFile(
+    char const *path,
+    std::forward_list<std::string> &ownedArgs,
+    std::vector<char *> &expandedArgv,
+    Usage usage
 ) {
-	// If '--' is passed, process the remaining arg(s) as positional
-	if (arg == "--") {
-		positional = true;
-	}
-
-	// Just collect ordinary arguments
-	if (positional || arg[0] != '@') {
-		expanded.push_back(std::move(arg));
-		return;
-	}
-
-	// An argument starting with an '@' is an at-file; read its contents
 	std::filebuf file;
-	if (char const *path = &arg.c_str()[1]; !file.open(path, std::ios_base::in)) {
+	if (!file.open(path, std::ios_base::in)) {
 		int errnum = errno;
 		fatalx("Failed to open at-file \"%s\": %s", path, strerror(errnum));
 		usage.printAndExit(1);
 	}
 
-	for (;;) {
+	for (bool positional = false;;) {
 		int c = file.sbumpc();
 
 		// First, discard any leading blank space
@@ -64,13 +56,24 @@ static void collectArg(
 		do {
 			// Read one argument (until the next whitespace char).
 			// We know there is one because we already have its first character in `c`.
-			std::string argBuffer;
+			std::string arg;
 			for (; c != EOF && !isWhitespace(c); c = file.sbumpc()) {
-				argBuffer += c;
+				arg += c;
 			}
 
-			// Process the argument, allowing recursive at-file expansion
-			collectArg(std::move(argBuffer), expanded, positional, usage);
+			if (arg == "--") {
+				// If '--' is passed, process the remaining arg(s) as positional in this file;
+				// do not collect the '--' as an argument itself
+				positional = true;
+			} else if (!positional && arg[0] == '@') {
+				// An argument starting with an '@' is an at-file; expand its contents recursively
+				expandAtFile(&arg.c_str()[1], ownedArgs, expandedArgv, usage);
+			} else {
+				// Just collect ordinary arguments
+				ownedArgs.push_front(std::move(arg));
+				// For argument pointers, `.data()` is non-`const` and still NUL-terminated
+				expandedArgv.push_back(ownedArgs.front().data());
+			}
 
 			// Discard blank space until the next argument (candidate)
 			while (isBlankSpace(c)) {
@@ -88,22 +91,35 @@ void cli_ParseArgs(
     void (*parseArg)(int, char *),
     Usage usage
 ) {
-	// Collect the arguments as owned strings, expanding any at-files
-	std::vector<std::string> expanded;
-	expanded.reserve(argc);
+	// Use a `forward_list` to prevent reallocation so `expandedArgv` values stay valid
+	std::forward_list<std::string> ownedArgs;
+
+	// Stores pointers, either from `argv` or to strings' `.data()` in `ownedArgs`
+	std::vector<char *> expandedArgv;
+	expandedArgv.reserve(argc + 1);
+
+	// Collect the arguments as an argv of C string pointers that `getopt` can handle,
+	// expanding any at-files before a '--' argument
 	bool positional = false;
 	for (int i = 0; i < argc; ++i) {
-		collectArg(argv[i], expanded, positional, usage);
+		char *arg = argv[i];
+		if (!strcmp(arg, "--")) {
+			// If '--' is passed, process the remaining arg(s) as positional;
+			// at the top level, the '--' is collected as an argument itself
+			positional = true;
+		}
+		if (!positional && arg[0] == '@') {
+			// An argument starting with an '@' is an at-file; expand its contents
+			expandAtFile(&arg[1], ownedArgs, expandedArgv, usage);
+		} else {
+			// Just collect ordinary arguments
+			expandedArgv.push_back(arg);
+		}
 	}
 
-	// Collect the arguments as an argv of C string pointers that `getopt` can handle
-	std::vector<char *> expandedArgv;
-	expandedArgv.reserve(expanded.size() + 1);
-	for (std::string &arg : expanded) {
-		expandedArgv.push_back(arg.data()); // `.data()` is non-`const` and still NUL-terminated
-	}
-	expandedArgv.push_back(nullptr);    // Don't forget the arg vector terminator!
-	int expandedArgc = expanded.size(); // Don't count the `nullptr` arg vector terminator!
+	int expandedArgc = expandedArgv.size();
+
+	expandedArgv.push_back(nullptr); // Don't forget the arg vector terminator!
 
 	// Parse each expanded argument
 	std::string optString = "-"s + shortOpts; // Request positional arguments with a leading '-'
