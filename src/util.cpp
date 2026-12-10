@@ -91,10 +91,10 @@ bool continuesIdentifier(int c) {
 	return startsIdentifier(c) || isDigit<10>(c) || c == '#' || c == '$' || c == '@';
 }
 
-bool isValidNonlocalIdentifier(char const *str) {
+bool isValidSymbolIdentifier(char const *str) {
 	return str[0] != '.' && startsIdentifier(str[0])
 	       && std::all_of(&str[1], str + strlen(str), [](char c) {
-		          return continuesIdentifier(c);
+		          return c != '.' && continuesIdentifier(c);
 	          });
 }
 

@@ -202,7 +202,7 @@ static void parseArg(int ch, char *arg) {
 			*equals = '\0';
 			value = equals + 1;
 		}
-		if (isValidNonlocalIdentifier(arg)) {
+		if (isValidSymbolIdentifier(arg)) {
 			sym_AddString(intern(arg), std::make_shared<std::string>(value));
 		} else {
 			fatal("Invalid identifier for option '-D': \"%s\"", arg);

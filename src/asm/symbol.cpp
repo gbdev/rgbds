@@ -174,7 +174,7 @@ static void alreadyDefinedError(Symbol const &sym, char const *asType) {
 	auto suggestion = [&]() {
 		std::string s;
 		if (auto const &contents = sym.type == SYM_EQUS ? sym.getEqus() : nullptr;
-		    contents && isValidNonlocalIdentifier(contents->c_str())) {
+		    contents && isValidSymbolIdentifier(contents->c_str())) {
 			s.append(" (should it be {interpolated} to define its contents \"");
 			s.append(*contents);
 			s.append("\"?)");

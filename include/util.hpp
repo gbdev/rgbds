@@ -45,7 +45,7 @@ char toUpper(char c);
 
 bool startsIdentifier(int c);
 bool continuesIdentifier(int c);
-bool isValidNonlocalIdentifier(char const *str);
+bool isValidSymbolIdentifier(char const *str);
 
 template<uint32_t Base>
 inline constexpr bool ValidBaseV = Base > 0 && Base <= 36;
