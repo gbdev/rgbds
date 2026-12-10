@@ -530,7 +530,7 @@ public:
 	// It's marked as `mutable` so that it can be modified even on a `const` object;
 	// this is necessary because the `set` in which it's inserted refuses any modification for fear
 	// of altering the element's hash, but the tile ID is not part of it.
-	mutable uint16_t tileID;
+	mutable uint32_t tileID;
 
 	static uint16_t
 	    rowBitplanes(Image::TilesVisitor::Tile const &tile, Palette const &palette, uint32_t y) {
@@ -711,7 +711,7 @@ static void outputUnoptimizedMaps(
 			output.value()->sputc(byte);
 		}
 	};
-	uint16_t tileIdx = 0;
+	uint32_t tileIdx = 0;
 	uint8_t bank = 0;
 	for (AttrmapEntry const &attr : attrmap) {
 		// A non-zero base ID may make this addition overflow, wrapping around the available
@@ -766,10 +766,10 @@ struct UniqueTiles {
 	UniqueTiles(UniqueTiles &&) = default;
 
 	// Adds a tile to the collection, and returns its ID
-	std::pair<uint16_t, TileData::MatchType> addTile(TileData newTile) {
+	std::pair<uint32_t, TileData::MatchType> addTile(TileData newTile) {
 		if (auto [tileData, inserted] = tileset.insert(newTile); inserted) {
 			// Give the new tile the next available unique ID
-			tileData->tileID = static_cast<uint16_t>(tiles.size());
+			tileData->tileID = static_cast<uint32_t>(tiles.size());
 			tiles.emplace_back(&*tileData); // Pointers are never invalidated!
 			return {tileData->tileID, TileData::NOPE};
 		} else {
