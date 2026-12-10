@@ -309,7 +309,7 @@ void reverse() {
 	}
 
 	std::optional<std::vector<uint8_t>> attrmap;
-	uint16_t nbTilesMappedInBank[NB_BANKS] = {0, 0}; // Only used if there is an attrmap.
+	uint32_t nbTilesMappedInBank[NB_BANKS] = {0, 0}; // Only used if there is an attrmap.
 	if (!options.attrmap.empty()) {
 		attrmap = readInto(options.attrmap);
 		if (attrmap->size() != mapSize) {
@@ -367,7 +367,7 @@ void reverse() {
 
 		verbosePrint(
 		    VERB_INFO,
-		    "Number of tiles in bank {0: %" PRIu16 ", 1: %" PRIu16 "}\n",
+		    "Number of tiles in bank {0: %" PRIu32 ", 1: %" PRIu32 "}\n",
 		    nbTilesMappedInBank[0],
 		    nbTilesMappedInBank[1]
 		);
@@ -375,7 +375,7 @@ void reverse() {
 		for (size_t bank = 0; bank < NB_BANKS; ++bank) {
 			if (nbTilesMappedInBank[bank] > options.maxNbTiles[bank]) {
 				error(
-				    "Bank %zu contains %" PRIu16 " tiles, but the specified limit is %" PRIu32,
+				    "Bank %zu contains %" PRIu32 " tiles, but the specified limit is %" PRIu32,
 				    bank,
 				    nbTilesMappedInBank[bank],
 				    options.maxNbTiles[bank]
