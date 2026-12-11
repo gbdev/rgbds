@@ -281,7 +281,7 @@ static void assignSection(Section &section, MemoryLocation const &location) {
 	for (Section &piece : section.pieces()) {
 		piece.org = location.address;
 		piece.bank = location.bank;
-		patch_UpdateAssertionOffsets(piece);
+		patch_FixAssertionOffsets(piece);
 	}
 	out_AddSection(section);
 }

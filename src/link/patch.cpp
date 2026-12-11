@@ -492,13 +492,13 @@ Assertion &patch_AddAssertion() {
 	return assertions.emplace_front();
 }
 
-void patch_UpdateAssertionOffsets(Section const &section) {
-	// SECTION FRAGMENTs may have a nonzero offset after being assigned,
-	// which needs to be propagated to any assertions within them
+void patch_FixAssertionOffsets(Section const &section) {
 	if (section.offset == 0) {
 		return;
 	}
 	assume(section.modifier == SECTION_FRAGMENT);
+	// Add the fragment's offset to the assertions within that SECTION FRAGMENT "piece"
+	// (`section.offset` is computed by `sect_AddSection`)
 	for (Assertion &assert : assertions) {
 		if (assert.rpn.pcSection == &section) {
 			assert.rpn.pcOffset += section.offset;
