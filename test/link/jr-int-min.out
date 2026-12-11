@@ -1,0 +1,2 @@
+warning: Value $80000000 (may be negative?) is not 16-bit [-Wtruncation]
+    at jr-int-min.asm(2)

@@ -461,7 +461,9 @@ static int32_t computeRPNExpr(Expression const &expr, std::vector<Symbol> const 
 					);
 					value = 0;
 				} else {
-					value = label.section->org + label.offset;
+					value = static_cast<int32_t>(
+					    label.section->org + static_cast<uint32_t>(label.offset)
+					);
 				}
 			} else {
 				value = std::get<int32_t>(symbol->data);
@@ -596,7 +598,7 @@ static void applyFilePatches(Section &section, Section &dataSection) {
 				uint16_t address = patch.rpn.pcSection->org + patch.rpn.pcOffset + 2;
 				// The 16-bit truncation of `value - address` is intentional, since
 				// a low ROM0 address may `jr` backwards to a high HRAM one.
-				int16_t jumpOffset = static_cast<int16_t>(value - address);
+				int16_t jumpOffset = static_cast<int16_t>(static_cast<uint32_t>(value) - address);
 
 				if (jumpOffset < -128 || jumpOffset > 127) {
 					firstErrorAt(

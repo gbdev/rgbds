@@ -129,6 +129,6 @@ void Symbol::fixSectionOffset() {
 	if (section->modifier == SECTION_FRAGMENT) {
 		// Add the fragment's offset to the symbol's
 		// (`section->offset` is computed by `sect_AddSection`)
-		label.offset += section->offset;
+		label.offset = static_cast<int32_t>(static_cast<uint32_t>(label.offset) + section->offset);
 	}
 }
