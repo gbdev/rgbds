@@ -1157,24 +1157,25 @@ static uint32_t readGfxConstant() {
 		}
 		prevWasSeparator = false;
 
-		if (width < 8) {
+		if (width < CHAR_BIT) {
 			bitPlaneLower = bitPlaneLower << 1 | (pixel & 1);
 			bitPlaneUpper = bitPlaneUpper << 1 | (pixel >> 1);
 		}
-		if (width < 9) {
+		if (width <= CHAR_BIT) {
 			++width;
 		}
 	}
 
 	checkDigitsEnding(width == 0, "'`'", prevWasSeparator, "graphics");
-	if (width == 9) {
+	if (width > CHAR_BIT) {
 		warning(
 		    WARNING_LARGE_CONSTANT,
-		    "Graphics constant has too many digits; only first 8 pixels considered"
+		    "Graphics constant has too many digits; only first %d pixels considered",
+		    CHAR_BIT
 		);
 	}
 
-	return bitPlaneUpper << 8 | bitPlaneLower;
+	return bitPlaneUpper << CHAR_BIT | bitPlaneLower;
 }
 
 // Functions to read identifiers and keywords

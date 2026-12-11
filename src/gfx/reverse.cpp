@@ -132,7 +132,7 @@ void reverse() {
 
 	verbosePrint(VERB_NOTICE, "Reading tiles...\n");
 	std::vector<uint8_t> const tiles = readInto(options.output);
-	uint8_t tileSize = 8 * options.bitDepth;
+	uint8_t tileSize = options.bitDepth * CHAR_BIT;
 	if (tiles.size() % tileSize != 0) {
 		fatal(
 		    "Tile data size (%zu bytes) is not a multiple of %" PRIu8 " bytes",
@@ -230,8 +230,9 @@ void reverse() {
 			// Expand the little-endian RGB555 colors to RGB888
 			auto &palette = palettes.emplace_back();
 			for (uint8_t i = 0; i < options.nbColorsPerPal; ++i) {
-				palette[i] =
-				    Rgba::fromCGBColor(buf[i * 2] | buf[i * 2 + 1] << 8, options.useColorCurve);
+				palette[i] = Rgba::fromCGBColor(
+				    buf[i * 2] | buf[i * 2 + 1] << CHAR_BIT, options.useColorCurve
+				);
 			}
 		}
 
@@ -521,7 +522,7 @@ void reverse() {
 	int pngColorType = grayscale              ? PNG_COLOR_TYPE_GRAY
 	                   : palettes.size() == 1 ? PNG_COLOR_TYPE_PALETTE
 	                                          : PNG_COLOR_TYPE_RGB_ALPHA;
-	int pngDepth = grayscale ? options.bitDepth : 8;
+	int pngDepth = grayscale ? options.bitDepth : CHAR_BIT;
 
 	png_set_IHDR(
 	    png,
@@ -571,7 +572,7 @@ void reverse() {
 	png_write_info(png, pngInfo);
 
 	// N bits/pixel * 8 pixels/tile row / 8 bits/byte = N bytes/tile row
-	assume(TILE_WIDTH == 8);
+	assume(TILE_WIDTH == CHAR_BIT);
 	uint8_t const bytesPerTileRow = pngColorType == PNG_COLOR_TYPE_RGB_ALPHA ? 32 : pngDepth;
 	size_t const bytesPerRow = width * bytesPerTileRow;
 	std::vector<uint8_t> tileRow(TILE_HEIGHT * bytesPerRow, 0xFF); // Data for 8 rows of pixels
@@ -664,7 +665,7 @@ void reverse() {
 				if (pngDepth == 1) {
 					*ptr = gray;
 				} else if (pngDepth == 2) {
-					*ptr++ = gray >> 8;
+					*ptr++ = gray >> CHAR_BIT;
 					*ptr = gray & 0xff;
 				}
 			}

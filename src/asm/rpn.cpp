@@ -194,7 +194,7 @@ static int32_t tryConstLow(Expression const &expr) {
 
 	// The low byte must not cover any unknown bits
 	Section const &sect = *sym->getSection();
-	if (sect.align < 8) {
+	if (sect.align < CHAR_BIT) {
 		return -1;
 	}
 
@@ -493,7 +493,7 @@ bool checkNBit(int32_t v, uint8_t n, char const *name) {
 		    "%s must be %u-bit%s",
 		    name ? name : "Expression",
 		    n,
-		    n == 8 && !name ? "; use `LOW()` to force 8-bit" : ""
+		    n == CHAR_BIT && !name ? "; use `LOW()` to force 8-bit" : ""
 		);
 		return false;
 	} else if (v < -(1 << (n - 1))) {
@@ -502,7 +502,7 @@ bool checkNBit(int32_t v, uint8_t n, char const *name) {
 		    "%s must be %u-bit%s",
 		    name ? name : "Expression",
 		    n,
-		    n == 8 && !name ? "; use `LOW()` to force 8-bit" : ""
+		    n == CHAR_BIT && !name ? "; use `LOW()` to force 8-bit" : ""
 		);
 		return false;
 	}
@@ -538,9 +538,9 @@ void Expression::encode(std::vector<uint8_t> &buffer) const {
 		buffer.resize(5);
 		buffer[0] = RPN_CONST;
 		buffer[1] = val & 0xFF;
-		buffer[2] = val >> 8;
-		buffer[3] = val >> 16;
-		buffer[4] = val >> 24;
+		buffer[2] = val >> CHAR_BIT;
+		buffer[3] = val >> CHAR_BIT * 2;
+		buffer[4] = val >> CHAR_BIT * 3;
 	} else {
 		// If the RPN expression's value is not known, serialize its RPN values
 		buffer.reserve(rpn.size() * 2); // Rough estimate of the serialized size
@@ -583,9 +583,9 @@ void RPNValue::appendEncoded(std::vector<uint8_t> &buffer) const {
 		assume(std::holds_alternative<uint32_t>(data));
 		uint32_t val = std::get<uint32_t>(data);
 		buffer.push_back(val & 0xFF);
-		buffer.push_back(val >> 8);
-		buffer.push_back(val >> 16);
-		buffer.push_back(val >> 24);
+		buffer.push_back(val >> CHAR_BIT);
+		buffer.push_back(val >> CHAR_BIT * 2);
+		buffer.push_back(val >> CHAR_BIT * 3);
 		break;
 	}
 
@@ -597,9 +597,9 @@ void RPNValue::appendEncoded(std::vector<uint8_t> &buffer) const {
 		Symbol *sym = sym_FindExactSymbol(std::get<InternedStr>(data));
 		out_RegisterSymbol(*sym); // Ensure that `sym->ID` is set
 		buffer.push_back(sym->ID & 0xFF);
-		buffer.push_back(sym->ID >> 8);
-		buffer.push_back(sym->ID >> 16);
-		buffer.push_back(sym->ID >> 24);
+		buffer.push_back(sym->ID >> CHAR_BIT);
+		buffer.push_back(sym->ID >> CHAR_BIT * 2);
+		buffer.push_back(sym->ID >> CHAR_BIT * 3);
 		break;
 	}
 

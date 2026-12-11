@@ -355,7 +355,7 @@ static void
 		}
 
 		uint8_t bytes[2] = {
-		    static_cast<uint8_t>(globalSum >> 8), static_cast<uint8_t>(globalSum & 0xFF)
+		    static_cast<uint8_t>(globalSum >> CHAR_BIT), static_cast<uint8_t>(globalSum & 0xFF)
 		};
 
 		overwriteBytes(rom0, 0x14E, bytes, sizeof(bytes), "global checksum");

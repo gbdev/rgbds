@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-
 #include "platform.hpp"
 
 #include "link/sdas_obj.hpp"
 
 #include <inttypes.h>
+#include <limits.h>
 #include <memory>
 #include <optional>
 #include <stdint.h>
@@ -323,14 +323,14 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 			expectNext(nullptr, 'A');
 			tmp = readInt(where, token, numberBase);
 			curSection->org = tmp; // Truncation keeps the address portion only
-			curSection->bank = tmp >> 16;
+			curSection->bank = tmp >> CHAR_BIT * 2;
 
 			expectEol('A');
 
 			// Init the rest of the members
 			curSection->offset = 0;
 			if (curSection->isAddressFixed) {
-				uint8_t high = curSection->org >> 8;
+				uint8_t high = curSection->org >> CHAR_BIT;
 
 				if (high < 0x40) {
 					curSection->type = SECTTYPE_ROM0;
@@ -482,7 +482,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 			expectNext(nullptr, 'R');
 			areaIdx = readByte(where, token, numberBase);
 			expectNext(nullptr, 'R');
-			areaIdx |= static_cast<uint16_t>(readByte(where, token, numberBase)) << 8;
+			areaIdx |= static_cast<uint16_t>(readByte(where, token, numberBase)) << CHAR_BIT;
 			if (areaIdx >= fileSections.size()) {
 				fatalAt(
 				    where,
@@ -495,7 +495,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 			Section *section = fileSections[areaIdx].section.get();
 			uint16_t *writeIndex = &fileSections[areaIdx].writeIndex;
 			uint8_t writtenOfs = addrSize; // Bytes before this have been written to `->data`
-			uint16_t addr = data[0] | data[1] << 8;
+			uint16_t addr = data[0] | data[1] << CHAR_BIT;
 
 			if (section->isAddressFixed) {
 				if (addr < section->org) {
@@ -573,7 +573,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 				expectRelocation();
 				uint16_t idx = readByte(where, token, numberBase);
 				expectRelocation();
-				idx |= static_cast<uint16_t>(readByte(where, token, numberBase)) << 8;
+				idx |= static_cast<uint16_t>(readByte(where, token, numberBase)) << CHAR_BIT;
 
 				// Loudly fail on unknown flags
 				if (flags & (1 << RELOC_ZPAGE | 1 << RELOC_NPAGE)) {
@@ -619,7 +619,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 				}
 				for (uint8_t i = 0; i < nbBaseBytes; ++i) {
 					// Cast to `uint32_t` to avoid UB when shifting a byte >= 128 by a count >= 24.
-					baseValue = baseValue | static_cast<uint32_t>(data[offset + i]) << (8 * i);
+					baseValue = baseValue | static_cast<uint32_t>(data[offset + i]) << i * CHAR_BIT;
 				}
 
 				// Bit 4 specifies signedness, but I don't think that matters?
@@ -657,7 +657,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 						patch.rpn.rpn.resize(5);
 						patch.rpn.rpn[0] = RPN_BANK_SYM;
 						patch.rpn.rpn[1] = idx;
-						patch.rpn.rpn[2] = idx >> 8;
+						patch.rpn.rpn[2] = idx >> CHAR_BIT;
 						patch.rpn.rpn[3] = 0;
 						patch.rpn.rpn[4] = 0;
 					} else if (sym.name.starts_with("l_")) {
@@ -680,7 +680,7 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 						patch.rpn.rpn.resize(5);
 						patch.rpn.rpn[0] = RPN_SYM;
 						patch.rpn.rpn[1] = idx;
-						patch.rpn.rpn[2] = idx >> 8;
+						patch.rpn.rpn[2] = idx >> CHAR_BIT;
 						patch.rpn.rpn[3] = 0;
 						patch.rpn.rpn[4] = 0;
 					}
@@ -727,9 +727,9 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 
 				patch.rpn.rpn.push_back(RPN_CONST);
 				patch.rpn.rpn.push_back(baseValue);
-				patch.rpn.rpn.push_back(baseValue >> 8);
-				patch.rpn.rpn.push_back(baseValue >> 16);
-				patch.rpn.rpn.push_back(baseValue >> 24);
+				patch.rpn.rpn.push_back(baseValue >> CHAR_BIT);
+				patch.rpn.rpn.push_back(baseValue >> CHAR_BIT * 2);
+				patch.rpn.rpn.push_back(baseValue >> CHAR_BIT * 3);
 				patch.rpn.rpn.push_back(RPN_ADD);
 
 				if (patch.type == PATCHTYPE_BYTE) {
@@ -761,26 +761,26 @@ void sdobj_ReadFile(FileStackNode const &src, FILE *file, std::vector<Symbol> &f
 					} else if (flags & 1 << RELOC_EXPR24 && flags & 1 << RELOC_BANKBYTE) {
 						patch.rpn.rpn.push_back(RPN_CONST);
 						patch.rpn.rpn.push_back(16);
-						patch.rpn.rpn.push_back(16 >> 8);
-						patch.rpn.rpn.push_back(16 >> 16);
-						patch.rpn.rpn.push_back(16 >> 24);
+						patch.rpn.rpn.push_back(16 >> CHAR_BIT);
+						patch.rpn.rpn.push_back(16 >> CHAR_BIT * 2);
+						patch.rpn.rpn.push_back(16 >> CHAR_BIT * 3);
 						patch.rpn.rpn.push_back((flags & 1 << RELOC_SIGNED) ? RPN_SHR : RPN_USHR);
 					} else {
 						if (flags & 1 << RELOC_EXPR16 && flags & 1 << RELOC_WHICHBYTE) {
 							patch.rpn.rpn.push_back(RPN_CONST);
 							patch.rpn.rpn.push_back(8);
-							patch.rpn.rpn.push_back(8 >> 8);
-							patch.rpn.rpn.push_back(8 >> 16);
-							patch.rpn.rpn.push_back(8 >> 24);
+							patch.rpn.rpn.push_back(8 >> CHAR_BIT);
+							patch.rpn.rpn.push_back(8 >> CHAR_BIT * 2);
+							patch.rpn.rpn.push_back(8 >> CHAR_BIT * 3);
 							patch.rpn.rpn.push_back(
 							    (flags & 1 << RELOC_SIGNED) ? RPN_SHR : RPN_USHR
 							);
 						}
 						patch.rpn.rpn.push_back(RPN_CONST);
 						patch.rpn.rpn.push_back(0xFF);
-						patch.rpn.rpn.push_back(0xFF >> 8);
-						patch.rpn.rpn.push_back(0xFF >> 16);
-						patch.rpn.rpn.push_back(0xFF >> 24);
+						patch.rpn.rpn.push_back(0xFF >> CHAR_BIT);
+						patch.rpn.rpn.push_back(0xFF >> CHAR_BIT * 2);
+						patch.rpn.rpn.push_back(0xFF >> CHAR_BIT * 3);
 						patch.rpn.rpn.push_back(RPN_AND);
 					}
 				} else if (flags & 1 << RELOC_ISPCREL) {

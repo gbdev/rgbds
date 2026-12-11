@@ -51,9 +51,9 @@ static std::deque<std::shared_ptr<FileStackNode>> fileStackNodes;
 static void putLong(uint32_t n, FILE *file) {
 	uint8_t bytes[] = {
 	    static_cast<uint8_t>(n),
-	    static_cast<uint8_t>(n >> 8),
-	    static_cast<uint8_t>(n >> 16),
-	    static_cast<uint8_t>(n >> 24),
+	    static_cast<uint8_t>(n >> CHAR_BIT),
+	    static_cast<uint8_t>(n >> CHAR_BIT * 2),
+	    static_cast<uint8_t>(n >> CHAR_BIT * 3),
 	};
 	fwrite(bytes, 1, sizeof(bytes), file);
 }
