@@ -29,6 +29,7 @@ _rgbasm_warnings() {
 		'unmapped-char:Warn on unmapped character'
 		'unmatched-directive:Warn on unmatched directive pair'
 		'unterminated-load:Warn on LOAD without ENDL'
+		'unused-ds-arg:Warn on DS values past its byte count'
 		'user:Warn when executing the WARN built-in'
 	)
 	_describe warning warnings

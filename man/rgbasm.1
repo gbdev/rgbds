@@ -572,6 +572,12 @@ block is not terminated by an
 .Ic ENDL .
 This warning is enabled by
 .Fl Wextra .
+.It Fl Wunused-ds-arg
+Warn when
+.Ic DS
+is given more values than its byte count, so the extra values are never written.
+This warning is enabled by
+.Fl Wall .
 .It Fl Wuser
 Warn when the
 .Ic WARN
