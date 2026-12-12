@@ -83,7 +83,7 @@ for i in *.asm notexist.asm; do
 		fi
 		rm -f "$o" # Delete any previous object file so it will only exist if RGBASM creates one.
 		if [ -z "$variant" ]; then
-			"$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" "$i" >"$output" 2>"$errput"
+			"$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" -- "$i" >"$output" 2>"$errput"
 			desired_output=$desired_outname
 			desired_errput=$desired_errname
 		else
@@ -96,7 +96,7 @@ for i in *.asm notexist.asm; do
 			esac
 
 			# shellcheck disable=SC2002 # (This use of `cat` intentionally makes the input an unseekable pipe.)
-			cat "$i" | "$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" - >"$output" 2>"$errput"
+			cat "$i" | "$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" - >"$output" 2>"$errput"
 
 			# Use two otherwise unused files for temp storage
 			desired_output="$input"
@@ -123,7 +123,7 @@ for i in *.asm notexist.asm; do
 			desired_binname=${i%.asm}.out.bin
 			if [[ -f "$desired_binname" ]]; then
 				# 'rgblink -x' implies '-t', so asm/*.out.bin tests cannot use ROMX banks above 1.
-				if ! "$RGBLINK" -x -o "$gb" "$o"; then
+				if ! "$RGBLINK" -x -o "$gb" -- "$o"; then
 					echo "${bold}${red}\`$RGBLINK -x -o $gb $o\` failed!${rescolors}${resbold}"
 					(( our_rc = 1 ))
 				else
@@ -148,7 +148,7 @@ for i in *.asm notexist.asm; do
 					# Replace the file name with "<stdin>" to match changed output
 					sed "s/$subst/<stdin>/g" "$desired_errname" >"$desired_errput"
 				fi
-				"$RGBLINK" "$o" 2>"$errput"
+				"$RGBLINK" -- "$o" 2>"$errput"
 				tryDiff "$desired_errput" "$errput" link.err
 				(( our_rc = our_rc || $? ))
 			fi
@@ -215,7 +215,7 @@ evaluateDepTest () {
 	# so just test the normal variant
 	(( tests++ ))
 	echo "${bold}${green}${i}...${rescolors}${resbold}"
-	"$RGBASM" -o "$o" "${RGBASMFLAGS[@]}" "$i"/a.asm >"$output" 2>"$errput"
+	"$RGBASM" "${RGBASMFLAGS[@]}" -o "$o" -- "$i"/a.asm >"$output" 2>"$errput"
 
 	fixed_output="$input"
 	if type -t cygpath >/dev/null; then
@@ -258,7 +258,7 @@ for variant in '' '.pipe'; do
 	(( tests++ ))
 	echo "${bold}${green}${i%.asm}${variant}...${rescolors}${resbold}"
 	if [ -z "$variant" ]; then
-		"$RGBASM" "${RGBASMFLAGS[@]}" -s "$state_features:$state_outname" "$i"/a.asm >"$output" 2>"$errput"
+		"$RGBASM" "${RGBASMFLAGS[@]}" -s "$state_features:$state_outname" -- "$i"/a.asm >"$output" 2>"$errput"
 	else
 		# shellcheck disable=SC2002 # (This use of `cat` intentionally makes the input an unseekable pipe.)
 		cat "$i"/a.asm | "$RGBASM" "${RGBASMFLAGS[@]}" -s "$state_features:$state_outname" - >"$output" 2>"$errput"

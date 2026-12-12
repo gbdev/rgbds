@@ -1,1 +1,3 @@
--D NAME=value --
+# The '--' stops at-file processing of the '-b' digits,
+# but is not collected as an argument itself
+@at-file-positional.inc -- -b @x

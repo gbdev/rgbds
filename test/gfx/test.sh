@@ -88,7 +88,7 @@ for f in *.png; do
 		fi
 	done
 
-	newTest "$RGBGFX" $flags "$f"
+	newTest "$RGBGFX" $flags -- "$f"
 	test_rc=0
 	if [[ -e "${f%.png}.err" ]]; then
 		runTest 2>"$errtmp"
