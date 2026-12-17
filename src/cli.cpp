@@ -19,8 +19,9 @@ using namespace std::literals;
 
 static void expandAtFile(
     char const *path,
-    std::forward_list<std::string> &ownedArgs,
-    std::vector<char *> &expandedArgv,
+    std::forward_list<std::string> &expandedArgs,
+    std::vector<char *> &optionArgv,
+    std::vector<char *> &positionalArgv,
     Usage usage
 ) {
 	std::filebuf file;
@@ -67,12 +68,12 @@ static void expandAtFile(
 				positional = true;
 			} else if (!positional && arg[0] == '@') {
 				// An argument starting with an '@' is an at-file; expand its contents recursively
-				expandAtFile(&arg.c_str()[1], ownedArgs, expandedArgv, usage);
+				expandAtFile(&arg.c_str()[1], expandedArgs, optionArgv, positionalArgv, usage);
 			} else {
 				// Just collect ordinary arguments
-				ownedArgs.push_front(std::move(arg));
+				expandedArgs.push_front(std::move(arg));
 				// For argument pointers, `.data()` is non-`const` and still NUL-terminated
-				expandedArgv.push_back(ownedArgs.front().data());
+				(positional ? positionalArgv : optionArgv).push_back(expandedArgs.front().data());
 			}
 
 			// Discard blank space until the next argument (candidate)
@@ -91,50 +92,56 @@ void cli_ParseArgs(
     void (*parseArg)(int, char *),
     Usage usage
 ) {
-	// Use a `forward_list` to prevent reallocation so `expandedArgv` values stay valid
-	std::forward_list<std::string> ownedArgs;
+	// Use a `forward_list` to prevent reallocation so `optionArgv` values stay valid
+	std::forward_list<std::string> expandedArgs;
 
-	// Stores pointers, either from `argv` or to strings' `.data()` in `ownedArgs`
-	std::vector<char *> expandedArgv;
-	expandedArgv.reserve(argc + 1);
+	// Stores pointers, either from `argv` or to strings' `.data()` in `expandedArgs`
+	std::vector<char *> optionArgv;
+	std::vector<char *> positionalArgv;
+	optionArgv.reserve(argc + 1);
+	positionalArgv.reserve(2); // Expect one positional arg and `nullptr` terminator
 
 	// Collect the arguments as an argv of C string pointers that `getopt` can handle,
 	// expanding any at-files before a '--' argument
-	bool positional = false;
+	bool expandAtFiles = true;
 	for (int i = 0; i < argc; ++i) {
 		char *arg = argv[i];
 		if (!strcmp(arg, "--")) {
-			// If '--' is passed, process the remaining arg(s) as positional;
-			// at the top level, the '--' is collected as an argument itself
-			positional = true;
+			// If '--' is passed, stop expanding arguments starting with '@' as at-files.
+			// At the top level, '--' and subsequent arguments are all collected into `optionArgv`.
+			expandAtFiles = false;
 		}
-		if (!positional && arg[0] == '@') {
+		if (expandAtFiles && arg[0] == '@') {
 			// An argument starting with an '@' is an at-file; expand its contents
-			expandAtFile(&arg[1], ownedArgs, expandedArgv, usage);
+			expandAtFile(&arg[1], expandedArgs, optionArgv, positionalArgv, usage);
 		} else {
 			// Just collect ordinary arguments
-			expandedArgv.push_back(arg);
+			optionArgv.push_back(arg);
 		}
 	}
 
-	int expandedArgc = expandedArgv.size();
+	int optionArgc = optionArgv.size();
 
-	expandedArgv.push_back(nullptr); // Don't forget the arg vector terminator!
+	optionArgv.push_back(nullptr); // Don't forget the arg vector terminator!
 
 	// Parse each expanded argument
 	std::string optString = "-"s + shortOpts; // Request positional arguments with a leading '-'
 	for (int ch;
-	     (ch =
-	          musl_getopt_long_only(expandedArgc, expandedArgv.data(), optString.c_str(), longOpts))
+	     (ch = musl_getopt_long_only(optionArgc, optionArgv.data(), optString.c_str(), longOpts))
 	     != -1;) {
 		parseArg(ch, musl_optarg);
 	}
 
+	// Parse any positional arguments from at-files
+	for (char *arg : positionalArgv) {
+		parseArg(1, arg);
+	}
+
 	// Parse any remaining arg(s) as positional
-	if (musl_optind != expandedArgc) {
-		assume(musl_optind < expandedArgc);
-		for (int i = musl_optind; i < expandedArgc; ++i) {
-			parseArg(1, expandedArgv[i]); // Positional argument
+	if (musl_optind != optionArgc) {
+		assume(musl_optind < optionArgc);
+		for (int i = musl_optind; i < optionArgc; ++i) {
+			parseArg(1, optionArgv[i]);
 		}
 	}
 }
