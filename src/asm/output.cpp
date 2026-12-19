@@ -234,7 +234,7 @@ void out_WriteObject() {
 	// objects may reference them. We do not immediately register symbols upon exporting them,
 	// because we allow purging exported symbols (see `-Wpurge`) but not referenced ones.
 	sym_ForEach([](Symbol &sym) {
-		if (sym.isExported) {
+		if (sym.isExported && sym.src) {
 			out_RegisterSymbol(sym);
 		}
 	});
