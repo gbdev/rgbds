@@ -1,6 +1,16 @@
 SECTION "SECTION2", ROM0
-LOAD FRAGMENT "test", SRAM
-	jr Label
+	assert @ == STARTOF("SECTION2")
+
 Label:
-	dw Label
+	assert @ == Label
+
+LOAD FRAGMENT "test", SRAM
+	assert @ == STARTOF("test") + 1
+
+	jr sLabel
+
+sLabel:
+	assert @ == sLabel
+	dw sLabel
+
 ENDL

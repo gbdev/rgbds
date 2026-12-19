@@ -492,24 +492,11 @@ Assertion &patch_AddAssertion() {
 	return assertions.emplace_front();
 }
 
-void patch_FixAssertionOffsets(Section const &section) {
-	if (section.offset == 0) {
-		return;
-	}
-	assume(section.modifier == SECTION_FRAGMENT);
-	// Add the fragment's offset to the assertions within that SECTION FRAGMENT "piece"
-	// (`section.offset` is computed by `sect_AddSection`)
-	for (Assertion &assert : assertions) {
-		if (assert.rpn.pcSection == &section) {
-			assert.rpn.pcOffset += section.offset;
-		}
-	}
-}
-
 void patch_CheckAssertions() {
 	verbosePrint(VERB_NOTICE, "Checking assertions...\n");
 
 	for (Assertion &assert : assertions) {
+		assert.rpn.fixOffset();
 		if (int32_t value = computeRPNExpr(assert.rpn, *assert.fileSymbols); !isError && !value) {
 			switch (assert.type) {
 			case ASSERT_FATAL:
@@ -574,6 +561,7 @@ static void checkPatchSize(Expression const &expr, int32_t v, uint8_t n) {
 static void applyFilePatches(Section &section, Section &dataSection) {
 	verbosePrint(VERB_INFO, "Patching section \"%s\"...\n", section.name.c_str());
 	for (Patch &patch : section.patches) {
+		patch.rpn.fixOffset();
 		int32_t value = computeRPNExpr(patch.rpn, *section.fileSymbols);
 		uint32_t offset = patch.offset + section.offset;
 		uint8_t typeSize = patch.typeSize();
