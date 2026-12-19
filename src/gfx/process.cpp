@@ -829,9 +829,9 @@ static UniqueTiles dedupTiles(
 
 			if (matchType != TileData::NOPE) {
 				error(
-				    "The input tileset's tile #%hu was deduplicated; please check that your "
-				    "deduplication flags ('-u', '-m') are consistent with what was used to "
-				    "generate the input tileset",
+				    "The input tileset's tile #%" PRIu32
+				    " was deduplicated; please check that your deduplication flags ('-u', '-m') "
+				    "are consistent with what was used to generate the input tileset",
 				    tileID
 				);
 			}
