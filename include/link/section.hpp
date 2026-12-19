@@ -22,6 +22,9 @@ struct Expression {
 	uint32_t pcSectionID;
 	uint32_t pcOffset;
 	std::vector<uint8_t> rpn;
+
+	// Fixes `pcOffset` based on `pcSection->offset` after assignment
+	void fixOffset();
 };
 
 struct Patch {

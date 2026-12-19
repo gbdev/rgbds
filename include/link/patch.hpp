@@ -22,9 +22,6 @@ struct Assertion {
 
 Assertion &patch_AddAssertion();
 
-// Fixes offsets for assertions inside a SECTION FRAGMENT piece
-void patch_FixAssertionOffsets(Section const &section);
-
 // Checks all assertions
 void patch_CheckAssertions();
 

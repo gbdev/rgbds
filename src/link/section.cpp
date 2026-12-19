@@ -25,6 +25,17 @@ void sect_ForEach(void (*callback)(Section &)) {
 	}
 }
 
+void Expression::fixOffset() {
+	if (pcSection) {
+		// Add the SECTION FRAGMENT piece's offset to this expression within it
+		// (`pcSection->offset` is computed by `sect_AddSection`)
+		if (pcSection->offset > 0) {
+			assume(pcSection->modifier == SECTION_FRAGMENT);
+		}
+		pcOffset += pcSection->offset;
+	}
+}
+
 static void checkPieceCompat(Section &target, Section const &other, size_t delta) {
 	assume(other.modifier != SECTION_UNION || delta == 0);
 
@@ -179,10 +190,6 @@ static void mergeSections(Section &target, std::unique_ptr<Section> &&other) {
 		// Normally we'd check that `sectTypeHasData`, but SDCC areas may be `_INVALID` here
 		if (!other->data.empty()) {
 			target.data.insert(target.data.end(), RANGE(other->data));
-			// Adjust patches' PC offsets
-			for (Patch &patch : other->patches) {
-				patch.rpn.pcOffset += other->offset;
-			}
 		} else if (!target.data.empty()) {
 			assume(other->size == 0);
 		}
