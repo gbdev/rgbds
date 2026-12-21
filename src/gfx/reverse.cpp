@@ -523,6 +523,12 @@ void reverse() {
 	                   : palettes.size() == 1 ? PNG_COLOR_TYPE_PALETTE
 	                                          : PNG_COLOR_TYPE_RGB_ALPHA;
 	int pngDepth = grayscale ? options.bitDepth : CHAR_BIT;
+	// Use 2-bit grayscale if necessary for intermediate DMG shades
+	if (auto isIntermediate = [](uint8_t i) { return i == 1 || i == 2; };
+	    pngDepth == 1 && options.palSpecType == Options::DMG
+	    && (isIntermediate(options.dmgValue(0)) || isIntermediate(options.dmgValue(3)))) {
+		pngDepth = 2;
+	}
 
 	png_set_IHDR(
 	    png,
@@ -616,7 +622,7 @@ void reverse() {
 				uint8_t realY = (attribute & 0x40 ? 7 - y : y) * options.bitDepth;
 				uint8_t bitplane0 = tileData[realY];
 				uint8_t bitplane1 = options.bitDepth == 2 ? tileData[realY + 1]
-				                    : pngDepth == 1       ? bitplane0
+				                    : grayscale           ? bitplane0
 				                                          : 0;
 				if (attribute & 0x20) { // Handle horizontal flip
 					bitplane0 = flipTable[bitplane0];
