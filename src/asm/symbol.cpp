@@ -658,10 +658,14 @@ void sym_Export(InternedStr symName) {
 	if (!sym) {
 		warning(WARNING_EXPORT_UNDEFINED, "Exporting an undefined symbol `%s`", symName.c_str());
 		sym = sym_Ref(symName);
-		sym->isExported = true;
-	} else if (sym->isNumeric()) {
-		sym->isExported = true;
 	}
+
+	if (sym->isDefined() && !sym->isNumeric()) {
+		error("Cannot export non-numeric symbol `%s`", symName.c_str());
+		return;
+	}
+
+	sym->isExported = true;
 }
 
 Symbol *

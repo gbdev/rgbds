@@ -1,0 +1,3 @@
+error: Cannot export non-numeric symbol `cli`
+    at export-cli.asm(4)
+Assembly aborted with 1 error

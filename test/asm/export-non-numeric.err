@@ -1,0 +1,5 @@
+error: Cannot export non-numeric symbol `str`
+    at export-non-numeric.asm(2)
+error: Cannot export non-numeric symbol `mac`
+    at export-non-numeric.asm(6)
+Assembly aborted with 2 errors
