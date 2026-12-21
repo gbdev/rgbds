@@ -650,13 +650,18 @@ void sym_Export(InternedStr symName) {
 
 	Symbol *sym = sym_FindScopedSymbol(symName);
 
-	// If the symbol doesn't exist, create a ref that can be purged
+	// If the symbol doesn't exist, create a ref that can be purged.
+	// We allow exporting it, since that cannot result in mistakenly exporting a non-numeric symbol:
+	// either it remains undefined, so it will be output as `SYMTYPE_IMPORT`, not `SYMTYPE_EXPORT`;
+	// or it is later defined as a non-numeric type, which will cause an "already referenced" error,
+	// preventing any output.
 	if (!sym) {
 		warning(WARNING_EXPORT_UNDEFINED, "Exporting an undefined symbol `%s`", symName.c_str());
 		sym = sym_Ref(symName);
+		sym->isExported = true;
+	} else if (sym->isNumeric()) {
+		sym->isExported = true;
 	}
-
-	sym->isExported = true;
 }
 
 Symbol *
