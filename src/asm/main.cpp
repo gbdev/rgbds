@@ -120,11 +120,11 @@ std::string escapeMakeChars(std::string const &str) {
 			escaped += "$$";
 			break;
 		case ' ':
+		case '\t':
 		case '#':
 		case ':':
 		case '%':
-		case '\\':
-			// All other special characters need backslash escaping
+			// All other special characters need backslash escaping (but *not* backslash itself!)
 			escaped += '\\';
 			[[fallthrough]];
 		default:

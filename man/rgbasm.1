@@ -202,6 +202,16 @@ Write
 .Xr make 1
 dependencies to
 .Ar depend_file .
+Characters in filenames that are special to GNU Make will be escaped:
+.Ql $
+as
+.Ql $$ ,
+and spaces, tabs,
+.Ql # ,
+.Ql \&: ,
+and
+.Ql %
+with backslashes.
 .It Fl MG
 To be used in conjunction with
 .Fl M .
