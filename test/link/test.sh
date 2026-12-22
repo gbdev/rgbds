@@ -185,7 +185,7 @@ startTest
 "$RGBASM" -o "$otemp" "$test"/a.asm
 "$RGBASM" -o "$gbtemp2" "$test"/a.asm
 # Patch one node's parent ID to be itself, #0
-dd if=/dev/zero "of=$gbtemp2" bs=1 count=4 seek=20 conv=notrunc >/dev/null
+dd if=/dev/zero "of=$gbtemp2" bs=1 count=4 seek=20 conv=notrunc 2>/dev/null
 continueTest
 rgblinkQuiet -o "$gbtemp" "$otemp" "$gbtemp2" 2>"$outtemp"
 # Replace the file name with "<object>" to match changed output
