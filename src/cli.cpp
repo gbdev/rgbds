@@ -3,7 +3,6 @@
 #include "cli.hpp"
 
 #include <errno.h>
-#include <forward_list>
 #include <fstream>
 #include <stdio.h>
 #include <string.h>
@@ -17,21 +16,19 @@
 
 using namespace std::literals;
 
-static void expandAtFile(
-    char const *path,
-    std::forward_list<std::string> &expandedArgs,
-    std::vector<char *> &optArgv,
-    std::vector<char *> &positionalArgs,
-    Usage usage
-) {
+// Turn an at-file's contents into an argv that `getopt` can handle, appending them to `argPool`.
+static std::vector<size_t>
+    readAtFile(std::string const &path, std::vector<char> &argPool, Usage usage) {
+	std::vector<size_t> argvOfs;
+
 	std::filebuf file;
 	if (!file.open(path, std::ios_base::in)) {
 		int errnum = errno;
-		fatalx("Failed to open at-file \"%s\": %s", path, strerror(errnum));
+		fatalx("Failed to open at-file \"%s\": %s", path.c_str(), strerror(errnum));
 		usage.printAndExit(1);
 	}
 
-	for (bool positional = false;;) {
+	for (;;) {
 		int c = file.sbumpc();
 
 		// First, discard any leading blank space
@@ -48,33 +45,21 @@ static void expandAtFile(
 		}
 
 		if (c == std::filebuf::traits_type::eof()) {
-			return;
+			return argvOfs;
 		} else if (isNewline(c)) {
 			continue; // Start processing the next line
 		}
 
 		// Alright, now we can parse the line
 		do {
+			argvOfs.push_back(argPool.size());
+
 			// Read one argument (until the next whitespace char).
 			// We know there is one because we already have its first character in `c`.
-			std::string arg;
 			for (; c != std::filebuf::traits_type::eof() && !isWhitespace(c); c = file.sbumpc()) {
-				arg += c;
+				argPool.push_back(c);
 			}
-
-			if (!positional && arg == "--") {
-				// If '--' is passed, process the remaining arg(s) as positional in this file;
-				// do not collect the '--' as an argument itself
-				positional = true;
-			} else if (!positional && arg[0] == '@') {
-				// An argument starting with an '@' is an at-file; expand its contents recursively
-				expandAtFile(&arg.c_str()[1], expandedArgs, optArgv, positionalArgs, usage);
-			} else {
-				// Just collect ordinary arguments
-				expandedArgs.push_front(std::move(arg));
-				// For argument pointers, `.data()` is non-`const` and still NUL-terminated
-				(positional ? positionalArgs : optArgv).push_back(expandedArgs.front().data());
-			}
+			argPool.push_back('\0');
 
 			// Discard blank space until the next argument (candidate)
 			while (isBlankSpace(c)) {
@@ -92,50 +77,80 @@ void cli_ParseArgs(
     void (*parseArg)(int, char *),
     Usage usage
 ) {
-	// Use a `forward_list` to prevent reallocation so `.data()` pointers stay valid
-	std::forward_list<std::string> expandedArgs;
+	struct AtFileStackEntry {
+		int parentInd;            // Saved offset into parent argv
+		std::vector<char *> argv; // This context's arg pointer vec
 
-	// Stores pointers, either from `argv` or to strings' `.data()` in `expandedArgs`
-	std::vector<char *> optArgv, positionalArgs;
-	optArgv.reserve(argc + 1); // Reserve enough space for the arg vector terminator
+		AtFileStackEntry(int parentInd_, std::vector<char *> argv_)
+		    : parentInd(parentInd_), argv(argv_) {}
+	};
+	std::vector<AtFileStackEntry> atFileStack;
 
-	// Collect the arguments as an argv of C string pointers that `getopt` can handle,
-	// expanding any at-files before a '--' argument
-	bool positional = false;
-	for (int i = 0; i < argc; ++i) {
-		if (char *arg = argv[i]; !positional && !strcmp(arg, "--")) {
-			// If '--' is passed, process the remaining arg(s) as positional;
-			// do not collect the '--' as an argument itself
-			positional = true;
-		} else if (!positional && arg[0] == '@') {
-			// An argument starting with an '@' is an at-file; expand its contents
-			expandAtFile(&arg[1], expandedArgs, optArgv, positionalArgs, usage);
+	int curArgc = argc;
+	char **curArgv = argv;
+	std::string optString = "-"s + shortOpts; // Request position arguments with a leading '-'
+	std::vector<std::vector<char>> argPools;
+
+	for (;;) {
+		char *atFileName = nullptr;
+		for (int ch;
+		     (ch = musl_getopt_long_only(curArgc, curArgv, optString.c_str(), longOpts)) != -1;) {
+			if (ch == 1 && musl_optarg[0] == '@') {
+				atFileName = &musl_optarg[1];
+				break;
+			} else {
+				parseArg(ch, musl_optarg);
+			}
+		}
+
+		if (atFileName) {
+			// We need to allocate a new arg pool for each at-file, so as not to invalidate pointers
+			// previous at-files may have generated to their own arg pools.
+			// But for the same reason, the arg pool must also outlive the at-file's stack entry!
+			std::vector<char> &argPool = argPools.emplace_back();
+
+			// Copy `argv[0]` for error reporting, and because option parsing skips it
+			AtFileStackEntry &stackEntry =
+			    atFileStack.emplace_back(musl_optind, std::vector{atFileName});
+
+			// It would be nice to compute the char pointers on the fly, but reallocs don't allow
+			// that; so we must compute the offsets after the pool is fixed
+			std::vector<size_t> offsets = readAtFile(&musl_optarg[1], argPool, usage);
+			stackEntry.argv.reserve(offsets.size() + 2); // Avoid a bunch of reallocs
+			for (size_t ofs : offsets) {
+				stackEntry.argv.push_back(&argPool.data()[ofs]);
+			}
+			stackEntry.argv.push_back(nullptr); // Don't forget the arg vector terminator!
+
+			curArgc = stackEntry.argv.size() - 1;
+			curArgv = stackEntry.argv.data();
+			musl_optind = 1; // Don't use 0 because we're not scanning a different argv per se
 		} else {
-			// Just collect ordinary arguments
-			(positional ? positionalArgs : optArgv).push_back(arg);
+			if (musl_optind != curArgc) {
+				// This happens if `--` is passed, process the remaining arg(s) as positional
+				assume(musl_optind < curArgc);
+				for (int i = musl_optind; i < curArgc; ++i) {
+					parseArg(1, curArgv[i]); // Positional argument
+				}
+			}
+
+			// Pop off the top stack entry, or end parsing if none
+			if (atFileStack.empty()) {
+				break;
+			}
+
+			// OK to restore `optind` directly, because `optpos` must be 0 right now.
+			// (Providing 0 would be a "proper" reset, but we want to resume parsing)
+			musl_optind = atFileStack.back().parentInd;
+			atFileStack.pop_back();
+			if (atFileStack.empty()) {
+				curArgc = argc;
+				curArgv = argv;
+			} else {
+				std::vector<char *> &vec = atFileStack.back().argv;
+				curArgc = vec.size() - 1; // Don't count the `nullptr` arg vector terminator!
+				curArgv = vec.data();
+			}
 		}
-	}
-
-	int optArgc = optArgv.size();
-	optArgv.push_back(nullptr); // Don't forget the arg vector terminator!
-
-	// Parse the expanded option arguments with `getopt`.
-	// Request positional arguments with a leading '-'.
-	for (std::string optString = "-"s + shortOpts; musl_optind < optArgc;) {
-		int ch = musl_getopt_long_only(optArgc, optArgv.data(), optString.c_str(), longOpts);
-		if (ch == -1) {
-			break;
-		}
-		parseArg(ch, musl_optarg);
-	}
-
-	// Parse any remaining positional arguments from `argv`
-	while (musl_optind < optArgc) {
-		parseArg(1, optArgv[musl_optind++]);
-	}
-
-	// Parse the expanded positional arguments from at-files
-	for (char *arg : positionalArgs) {
-		parseArg(1, arg);
 	}
 }

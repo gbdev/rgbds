@@ -160,6 +160,24 @@ done
 
 # These tests do their own thing
 
+test="at-file-order"
+startTest
+"$RGBASM" -o "$otemp" "$test"/a.asm
+"$RGBASM" -o "$outtemp" "$test"/b.asm
+"$RGBASM" -o "$outtemp2" "$test"/c.asm
+"$RGBASM" -o "$outtemp3" "$test"/d.asm
+continueTest
+if type -t cygpath >/dev/null; then
+	echo "$(cygpath -w "$outtemp") -- $(cygpath -w "$outtemp2")" > "$gbtemp2"
+	rgblinkQuiet -o "$gbtemp" "$otemp" "@$(cygpath -w "$gbtemp2")" -- "$outtemp3" 2>"$errtemp"
+else
+	echo "$outtemp -- $outtemp2" > "$gbtemp2"
+	rgblinkQuiet -o "$gbtemp" "$otemp" "@$gbtemp2" -- "$outtemp3" 2>"$errtemp"
+fi
+tryDiff /dev/null "$errtemp"
+tryCmpRom "$test"/ref.out.bin
+evaluateTest
+
 test="bank-const"
 startTest
 "$RGBASM" -o "$otemp" "$test"/a.asm
