@@ -20,8 +20,8 @@ using namespace std::literals;
 static void expandAtFile(
     char const *path,
     std::forward_list<std::string> &expandedArgs,
-    std::vector<char *> &optionArgv,
-    std::vector<char *> &positionalArgv,
+    std::vector<char *> &optArgv,
+    std::vector<char *> &positionalArgs,
     Usage usage
 ) {
 	std::filebuf file;
@@ -62,18 +62,18 @@ static void expandAtFile(
 				arg += c;
 			}
 
-			if (arg == "--") {
+			if (!positional && arg == "--") {
 				// If '--' is passed, process the remaining arg(s) as positional in this file;
 				// do not collect the '--' as an argument itself
 				positional = true;
 			} else if (!positional && arg[0] == '@') {
 				// An argument starting with an '@' is an at-file; expand its contents recursively
-				expandAtFile(&arg.c_str()[1], expandedArgs, optionArgv, positionalArgv, usage);
+				expandAtFile(&arg.c_str()[1], expandedArgs, optArgv, positionalArgs, usage);
 			} else {
 				// Just collect ordinary arguments
 				expandedArgs.push_front(std::move(arg));
 				// For argument pointers, `.data()` is non-`const` and still NUL-terminated
-				(positional ? positionalArgv : optionArgv).push_back(expandedArgs.front().data());
+				(positional ? positionalArgs : optArgv).push_back(expandedArgs.front().data());
 			}
 
 			// Discard blank space until the next argument (candidate)
@@ -92,56 +92,50 @@ void cli_ParseArgs(
     void (*parseArg)(int, char *),
     Usage usage
 ) {
-	// Use a `forward_list` to prevent reallocation so `optionArgv` values stay valid
+	// Use a `forward_list` to prevent reallocation so `.data()` pointers stay valid
 	std::forward_list<std::string> expandedArgs;
 
 	// Stores pointers, either from `argv` or to strings' `.data()` in `expandedArgs`
-	std::vector<char *> optionArgv;
-	std::vector<char *> positionalArgv;
-	optionArgv.reserve(argc + 1);
-	positionalArgv.reserve(2); // Expect one positional arg and `nullptr` terminator
+	std::vector<char *> optArgv, positionalArgs;
+	optArgv.reserve(argc + 1); // Reserve enough space for the arg vector terminator
 
 	// Collect the arguments as an argv of C string pointers that `getopt` can handle,
 	// expanding any at-files before a '--' argument
-	bool expandAtFiles = true;
+	bool positional = false;
 	for (int i = 0; i < argc; ++i) {
-		char *arg = argv[i];
-		if (!strcmp(arg, "--")) {
-			// If '--' is passed, stop expanding arguments starting with '@' as at-files.
-			// At the top level, '--' and subsequent arguments are all collected into `optionArgv`.
-			expandAtFiles = false;
-		}
-		if (expandAtFiles && arg[0] == '@') {
+		if (char *arg = argv[i]; !positional && !strcmp(arg, "--")) {
+			// If '--' is passed, process the remaining arg(s) as positional;
+			// do not collect the '--' as an argument itself
+			positional = true;
+		} else if (!positional && arg[0] == '@') {
 			// An argument starting with an '@' is an at-file; expand its contents
-			expandAtFile(&arg[1], expandedArgs, optionArgv, positionalArgv, usage);
+			expandAtFile(&arg[1], expandedArgs, optArgv, positionalArgs, usage);
 		} else {
 			// Just collect ordinary arguments
-			optionArgv.push_back(arg);
+			(positional ? positionalArgs : optArgv).push_back(arg);
 		}
 	}
 
-	int optionArgc = optionArgv.size();
+	int optArgc = optArgv.size();
+	optArgv.push_back(nullptr); // Don't forget the arg vector terminator!
 
-	optionArgv.push_back(nullptr); // Don't forget the arg vector terminator!
-
-	// Parse each expanded argument
-	std::string optString = "-"s + shortOpts; // Request positional arguments with a leading '-'
-	for (int ch;
-	     (ch = musl_getopt_long_only(optionArgc, optionArgv.data(), optString.c_str(), longOpts))
-	     != -1;) {
+	// Parse the expanded option arguments with `getopt`.
+	// Request positional arguments with a leading '-'.
+	for (std::string optString = "-"s + shortOpts; musl_optind < optArgc;) {
+		int ch = musl_getopt_long_only(optArgc, optArgv.data(), optString.c_str(), longOpts);
+		if (ch == -1) {
+			break;
+		}
 		parseArg(ch, musl_optarg);
 	}
 
-	// Parse any positional arguments from at-files
-	for (char *arg : positionalArgv) {
-		parseArg(1, arg);
+	// Parse any remaining positional arguments from `argv`
+	while (musl_optind < optArgc) {
+		parseArg(1, optArgv[musl_optind++]);
 	}
 
-	// Parse any remaining arg(s) as positional
-	if (musl_optind != optionArgc) {
-		assume(musl_optind < optionArgc);
-		for (int i = musl_optind; i < optionArgc; ++i) {
-			parseArg(1, optionArgv[i]);
-		}
+	// Parse the expanded positional arguments from at-files
+	for (char *arg : positionalArgs) {
+		parseArg(1, arg);
 	}
 }
