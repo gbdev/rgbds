@@ -42,12 +42,12 @@ static void expandAtFile(
 		// If it's a comment, discard everything until EOL
 		if (c == '#') {
 			c = file.sbumpc();
-			while (c != EOF && !isNewline(c)) {
+			while (c != std::filebuf::traits_type::eof() && !isNewline(c)) {
 				c = file.sbumpc();
 			}
 		}
 
-		if (c == EOF) {
+		if (c == std::filebuf::traits_type::eof()) {
 			return;
 		} else if (isNewline(c)) {
 			continue; // Start processing the next line
@@ -58,7 +58,7 @@ static void expandAtFile(
 			// Read one argument (until the next whitespace char).
 			// We know there is one because we already have its first character in `c`.
 			std::string arg;
-			for (; c != EOF && !isWhitespace(c); c = file.sbumpc()) {
+			for (; c != std::filebuf::traits_type::eof() && !isWhitespace(c); c = file.sbumpc()) {
 				arg += c;
 			}
 
@@ -80,7 +80,7 @@ static void expandAtFile(
 			while (isBlankSpace(c)) {
 				c = file.sbumpc();
 			}
-		} while (c != EOF && !isNewline(c)); // End if we reached EOL
+		} while (c != std::filebuf::traits_type::eof() && !isNewline(c)); // End if we reached EOL
 	}
 }
 

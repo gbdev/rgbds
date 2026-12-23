@@ -80,6 +80,10 @@ static yy::parser::symbol_type yywrap() {
 	return yylex();
 }
 
+static bool isEol(int c) {
+	return c == std::filebuf::traits_type::eof() || isNewline(c);
+}
+
 static std::string readKeyword(int initial) {
 	LexerStackEntry &context = lexerStack.back();
 	std::string keyword;
@@ -169,7 +173,7 @@ static yy::parser::symbol_type parseString() {
 	LexerStackEntry &context = lexerStack.back();
 	std::string str;
 	for (int c = context.file.sgetc();; c = context.file.sgetc()) {
-		if (c == EOF || isNewline(c)) {
+		if (isEol(c)) {
 			scriptError("Unterminated string");
 			break;
 		}
@@ -178,7 +182,7 @@ static yy::parser::symbol_type parseString() {
 			break;
 		} else if (c == '\\') {
 			c = context.file.sgetc();
-			if (c == EOF || isNewline(c)) {
+			if (isEol(c)) {
 				scriptError("Unterminated string");
 				break;
 			} else if (c == 'n') {
@@ -209,13 +213,13 @@ yy::parser::symbol_type yylex() {
 	}
 	// Then, skip a comment if applicable.
 	if (c == ';') {
-		while (c != EOF && !isNewline(c)) {
+		while (!isEol(c)) {
 			c = context.file.sbumpc();
 		}
 	}
 
 	// Alright, what token should we return?
-	if (c == EOF) {
+	if (c == std::filebuf::traits_type::eof()) {
 		return yywrap();
 	} else if (c == ',') {
 		return yy::parser::make_COMMA();
@@ -269,7 +273,7 @@ yy::parser::symbol_type yylex() {
 	} else {
 		scriptError("Unexpected character %s", printChar(c));
 		// Keep reading characters until the EOL, to avoid reporting too many errors.
-		for (c = context.file.sgetc(); c != EOF && !isNewline(c); c = context.file.snextc()) {}
+		for (c = context.file.sgetc(); !isEol(c); c = context.file.snextc()) {}
 		return yylex();
 	}
 	// Not marking as unreachable; this will generate a warning if any codepath forgets to return.
