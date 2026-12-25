@@ -1,6 +1,6 @@
 FROM debian:13-slim
 LABEL org.opencontainers.image.source=https://github.com/gbdev/rgbds
-ARG version=1.0.4
+ARG version=1.0.5
 WORKDIR /rgbds
 
 COPY . .
