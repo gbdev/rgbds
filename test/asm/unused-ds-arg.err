@@ -1,0 +1,6 @@
+warning: `DS` has 1 unused argument [-Wunused-ds-arg]
+    at unused-ds-arg.asm(4)
+warning: `DS` has 2 unused arguments [-Wunused-ds-arg]
+    at unused-ds-arg.asm(5)
+warning: `DS` has 1 unused argument [-Wunused-ds-arg]
+    at unused-ds-arg.asm(6)

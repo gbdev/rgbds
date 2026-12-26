@@ -905,6 +905,15 @@ void sect_RelByte(Expression const &expr, uint32_t pcShift) {
 	}
 }
 
+void sect_WarnUnusedDsArgs(uint32_t n, size_t nbArgs) {
+	if (nbArgs > n) {
+		size_t unused = nbArgs - n;
+		warning(
+		    WARNING_UNUSED_DS_ARG, "`DS` has %zu unused argument%s", unused, unused == 1 ? "" : "s"
+		);
+	}
+}
+
 void sect_RelBytes(uint32_t n, std::vector<Expression> const &exprs) {
 	if (!requireCodeSection()) {
 		return;

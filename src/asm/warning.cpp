@@ -39,6 +39,7 @@ Diagnostics<WarningLevel, WarningID> warnings = {
         {"shift-amount",         LEVEL_EVERYTHING},
         {"unmatched-directive",  LEVEL_EXTRA     },
         {"unterminated-load",    LEVEL_EXTRA     },
+        {"unused-ds-arg",        LEVEL_ALL       },
         {"user",                 LEVEL_DEFAULT   },
         // Parametric warnings
         {"numeric-string",       LEVEL_EVERYTHING},
