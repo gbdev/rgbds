@@ -1,5 +1,7 @@
 # RGBDS
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 [RGBDS](https://github.com/gbdev/rgbds) (Rednex Game Boy Development System) is
 a free assembler/linker package for the Game Boy and Game Boy Color.
 
