@@ -107,7 +107,7 @@ std::shared_ptr<std::string> fstk_GetUniqueIDStr() {
 MacroArgs *fstk_GetCurrentMacroArgs() {
 	// This returns a raw pointer, *not* a shared pointer, so its returned value
 	// does *not* keep the current macro args alive!
-	return contextStack.top().macroArgs.get();
+	return contextStack.empty() ? nullptr : contextStack.top().macroArgs.get();
 }
 
 void fstk_AddIncludePath(std::string const &path) {

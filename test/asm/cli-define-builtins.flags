@@ -1,0 +1,5 @@
+-D __SCOPE__=x
+-D _RS=
+-D _NARG
+-D __ISO_8601_UTC__=x
+-D __UTC_YEAR__=

@@ -1,0 +1,6 @@
+error: `__SCOPE__` is reserved for a built-in symbol
+error: `_RS` already defined as built-in
+error: `_NARG` is reserved for a built-in symbol
+error: `__ISO_8601_UTC__` already defined as built-in
+error: `__UTC_YEAR__` already defined as built-in
+Assembly aborted with 5 errors
