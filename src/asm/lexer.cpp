@@ -1891,7 +1891,12 @@ static Token yylex_NORMAL() {
 			// "name :" and "name ?" and just "name" are all regular macro invocations.
 			if (token.type == T_(SYMBOL) && !sym_IsDotScope(identifier)) {
 				c = peek();
-				token.type = c == ':' ? T_(LABEL) : c == '?' ? T_(QMACRO) : T_(SYMBOL);
+				if (c == '?') {
+					shiftChar();
+					token.type = T_(QMACRO);
+				} else if (c == ':') {
+					token.type = T_(LABEL);
+				}
 			}
 
 			return token;
