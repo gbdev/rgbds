@@ -1,0 +1,61 @@
+warning: (nested +) [-Wuser]
+    at quiet-macro-invocation.asm::nested(6)
+    <- quiet-macro-invocation.asm(12)
+warning: (inner + inner +) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(12)
+warning: (nested :) [-Wuser]
+    at quiet-macro-invocation.asm::nested(6)
+    <- quiet-macro-invocation.asm(13)
+error: `inner` already defined
+    at quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(13)
+    and also:
+    at quiet-macro-invocation.asm(1)
+warning: (inner :) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(13)
+warning: (nested ?) [-Wuser]
+    at quiet-macro-invocation.asm::nested(6)
+    <- quiet-macro-invocation.asm(14)
+warning: (inner inner ?) [-Wuser]
+    at quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(14)
+warning: (nested ) [-Wuser]
+    at quiet-macro-invocation.asm::nested(6)
+    <- quiet-macro-invocation.asm(15)
+error: Macro argument `\1` not defined
+    at quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(15)
+warning: (inner inner) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm::nested(7)
+    <- quiet-macro-invocation.asm(15)
+warning: (nested +) [-Wuser]
+    at quiet-macro-invocation.asm(17)
+warning: (inner + inner +) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm(17)
+warning: (nested :) [-Wuser]
+    at quiet-macro-invocation.asm(18)
+error: `inner` already defined
+    at quiet-macro-invocation.asm(18)
+    and also:
+    at quiet-macro-invocation.asm(1)
+warning: (inner :) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm(18)
+warning: (nested ?) [-Wuser]
+    at quiet-macro-invocation.asm(19)
+warning: (inner inner ?) [-Wuser]
+    at quiet-macro-invocation.asm(19)
+warning: (nested ) [-Wuser]
+    at quiet-macro-invocation.asm(20)
+error: Macro argument `\1` not defined
+    at quiet-macro-invocation.asm(20)
+warning: (inner inner) [-Wuser]
+    at quiet-macro-invocation.asm::inner(2)
+    <- quiet-macro-invocation.asm(20)
+Assembly aborted with 4 errors
